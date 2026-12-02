@@ -125,15 +125,18 @@ export function sortByActivity(points: CampusPoint[]): CampusPoint[] {
  * Carga los puntos del mapa desde el backend. Si el backend no responde (o no devuelve
  * ningún punto ubicable) usa los datos de ejemplo, para que el mapa nunca quede vacío.
  */
-export async function loadCampusMapData(): Promise<CampusMapData> {
+export async function loadCampusMapData({ withEvents = true }: { withEvents?: boolean } = {}): Promise<CampusMapData> {
   try {
     const [buildings, sports] = await Promise.all([api.getBuildings(), api.getSportsFacilities()]);
+    // Los eventos son de la comunidad: sin sesión el mapa solo muestra el campus y no los pide.
     // Si solo falla el radar, el mapa se muestra igual, sin eventos.
-    const events = await api.getRadar({ limit: 50 }).then((page) => page.data).catch(() => [] as CampusEvent[]);
+    const events = withEvents
+      ? await api.getRadar({ limit: 50 }).then((page) => page.data).catch(() => [] as CampusEvent[])
+      : [];
     const points = buildPoints(buildings, sports, events);
     if (points.length === 0) throw new Error('El backend no devolvió puntos ubicables');
     return { points, source: 'api' };
   } catch {
-    return { points: buildPoints(DEMO_BUILDINGS, DEMO_SPORTS, createDemoEvents()), source: 'demo' };
+    return { points: buildPoints(DEMO_BUILDINGS, DEMO_SPORTS, withEvents ? createDemoEvents() : []), source: 'demo' };
   }
 }

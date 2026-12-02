@@ -215,7 +215,8 @@ export const api = {
       if (value !== undefined && value !== '' && value !== false) params.set(key, String(value));
     }
     const qs = params.toString();
-    return request(`/radar/${qs ? `?${qs}` : ''}`, { fallback: 'No pudimos cargar el radar' });
+    // Los eventos son de la comunidad: el radar se pide con el token de la sesión.
+    return request(`/radar/${qs ? `?${qs}` : ''}`, { fallback: 'No pudimos cargar el radar', authed: true });
   },
 
   getEvent(eventId: string): Promise<CampusEvent> {

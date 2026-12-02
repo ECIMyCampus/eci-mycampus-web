@@ -15,6 +15,7 @@ import {
   sortByActivity,
 } from '../../lib/map/map-service';
 import { resolveMapboxToken } from '../../lib/map/token';
+import { useOptionalSession } from '../../lib/session/session';
 import { cn } from '../../lib/utils';
 import { EmptyState } from '../ui/Card';
 import { CalibrationPanel } from './CalibrationPanel';
@@ -134,6 +135,9 @@ function createPinElement(point: CampusPoint): HTMLButtonElement {
 
 export const CampusMap: React.FC<CampusMapProps> = ({ variant = 'full', showList = false }) => {
   const token = useMemo(() => resolveMapboxToken(), []);
+  // Los eventos son de la comunidad: sin sesión el mapa muestra solo el campus y no los pide.
+  const session = useOptionalSession();
+  const withEvents = !session || session.status === 'authenticated';
 
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapboxMap | null>(null);
@@ -184,7 +188,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({ variant = 'full', showList
     let cancelled = false;
     const load = () => {
       if (document.hidden) return;
-      loadCampusMapData().then((next) => {
+      loadCampusMapData({ withEvents }).then((next) => {
         if (!cancelled) setData(next);
       });
     };
@@ -196,7 +200,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({ variant = 'full', showList
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', load);
     };
-  }, []);
+  }, [withEvents]);
 
   // Crea el mapa. Mapbox solo funciona en el navegador, por eso se importa aquí.
   useEffect(() => {
