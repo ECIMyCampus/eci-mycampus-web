@@ -39,7 +39,8 @@ Lo que viaja y por qué importa para el despliegue:
 
 | Pieza | Servicio de Azure propuesto | Por qué |
 | --- | --- | --- |
-| Frontend y backend | **Azure Container Apps** (o App Service para contenedores) | Ya hay imágenes Docker de los dos. Container Apps cobra por uso y puede bajar a cero; App Service da un costo fijo más predecible |
+| Frontend | **Vercel** | Decisión posterior a este borrador: el frontend va en Vercel y reenvía `/api/v1/*` al backend. El inicio de sesión con Microsoft solo funciona en el dominio estable (las URL de vista previa cambian) |
+| Backend | **Azure Container Apps** (o App Service para contenedores) | Ya hay imagen Docker. Container Apps cobra por uso y puede bajar a cero; App Service da un costo fijo más predecible |
 | Base de datos | **Azure Database for PostgreSQL, Flexible Server** | Es el mismo Postgres; el nivel más bajo alcanza para un piloto |
 | Acceso con Microsoft | **Registro de aplicación en Microsoft Entra ID** | El registro en sí no tiene costo; restringe el acceso al tenant de la Escuela |
 | Secretos | **Azure Key Vault** | Sacar `JWT_SECRET` y `DATABASE_URL` de los archivos |
