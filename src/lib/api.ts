@@ -195,6 +195,19 @@ export const api = {
     }
   },
 
+  /**
+   * Primer ingreso con Microsoft: confirma la autorización de datos y crea el perfil. Va sin token:
+   * la identidad viaja en la cookie de la sesión pendiente que dejó el inicio de sesión. Si sale bien,
+   * el backend deja la cookie de refresco y la sesión se recupera al volver a cargar la aplicación.
+   */
+  acceptWelcome(body: { version: string; volver?: string }): Promise<void> {
+    return request('/auth/microsoft/aceptar', {
+      method: 'POST',
+      body: { aceptacion: true, ...body },
+      fallback: 'No pudimos crear tu perfil. Inténtalo de nuevo.',
+    });
+  },
+
   // Radar y eventos
   getRadar(query: RadarQuery = {}): Promise<RadarPage> {
     const params = new URLSearchParams();
