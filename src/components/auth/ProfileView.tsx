@@ -15,6 +15,8 @@ import { Button } from '../ui/Button';
 import { Card, Skeleton } from '../ui/Card';
 import { Badge } from '../ui/Chip';
 import { FormError } from './AuthShell';
+import { DownloadMyData } from './DownloadMyData';
+import { ProfileEditor } from './ProfileEditor';
 
 const memberSince = (iso: string) =>
   new Intl.DateTimeFormat('es-CO', { month: 'long', year: 'numeric' }).format(new Date(iso));
@@ -22,7 +24,7 @@ const memberSince = (iso: string) =>
 /** Perfil de la persona con sesión. Sin sesión lleva a iniciar sesión y regresa aquí. */
 export function ProfileView() {
   const router = useRouter();
-  const { status, user, logout } = useSession();
+  const { status, user, logout, updateUser } = useSession();
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,22 +72,31 @@ export function ProfileView() {
   }
 
   const faculty = faculties.find((f) => f.id === user.facultyId)?.name;
+  // La persona decide si se usa su foto de Microsoft; sin foto o sin querer usarla, van sus iniciales.
+  const showPhoto = Boolean(user.avatarUrl) && user.useMicrosoftPhoto !== false;
   const rows: { label: string; value: string | null }[] = [
     { label: 'Correo', value: user.email },
     { label: 'Facultad', value: faculty ?? null },
     { label: 'Carrera o programa', value: user.academicProgram ?? null },
+    { label: 'Semestre', value: user.semester ? String(user.semester) : null },
     { label: 'Miembro desde', value: memberSince(user.createdAt) },
   ];
 
   return (
     <div className="mx-auto max-w-xl space-y-6 px-4 py-10 sm:px-6">
       <header className="flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white"
-        >
-          {getInitials(user.fullName)}
-        </span>
+        {showPhoto ? (
+          // La foto viene de la cuenta de Microsoft (otro dominio): se usa una etiqueta img simple.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatarUrl ?? ''} alt="" className="h-14 w-14 flex-shrink-0 rounded-full object-cover" />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white"
+          >
+            {getInitials(user.fullName)}
+          </span>
+        )}
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold leading-tight text-ink [overflow-wrap:anywhere]">{user.fullName}</h1>
           <p className="mt-1">
@@ -142,6 +153,10 @@ export function ProfileView() {
           </div>
         )}
       </Card>
+
+      <ProfileEditor user={user} onSaved={updateUser} />
+
+      <DownloadMyData />
 
       <div className="space-y-3">
         <FormError message={error} />
