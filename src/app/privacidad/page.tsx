@@ -12,7 +12,7 @@ export const metadata = {
 const POLICY_URL = process.env.NEXT_PUBLIC_DATA_POLICY_URL;
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_DATA_CONTACT_EMAIL;
 const SCHOOL_URL = 'https://www.escuelaing.edu.co';
-const UPDATED = '22 de noviembre de 2026';
+const UPDATED = '2 de diciembre de 2026';
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
@@ -54,26 +54,58 @@ export default function PrivacyPage() {
             lo que pasa en el campus, el mapa, los programas de pregrado y tus inscripciones a actividades.
           </p>
           <p>
-            Puedes entrar como invitado y ver el radar, el mapa y las carreras sin darnos ningún dato personal.
+            Puedes entrar como invitado y ver el mapa, los lugares del campus y las carreras sin darnos ningún dato
+            personal. Los eventos, las inscripciones y tu agenda son para la comunidad: se abren con tu cuenta de la Escuela.
           </p>
         </Section>
 
         <Section id="datos" title="Qué datos usamos y para qué">
+          <p>
+            La primera vez que entras con Microsoft te explicamos estos datos y te pedimos tu autorización antes de crear tu
+            perfil. Si no aceptas, no guardamos nada.
+          </p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              <span className="text-ink">Los datos básicos de tu cuenta institucional</span> (correo y nombre), cuando accedes
-              con Microsoft: para identificarte y mostrarte tu perfil.
+              <span className="text-ink">Tu nombre y tu correo institucional</span>, cuando accedes con Microsoft: para
+              identificarte y mostrarte tu perfil.
             </li>
             <li>
-              <span className="text-ink">Tu facultad, tu programa y tus intereses</span>, si están en tu perfil: para mostrar
-              lo que te corresponde.
+              <span className="text-ink">El identificador de tu cuenta de Microsoft</span>: para reconocerte aunque cambie tu
+              correo. No guardamos tu contraseña ni las credenciales de Microsoft.
             </li>
             <li>
-              <span className="text-ink">Tus inscripciones</span> (a qué actividades reservas o cancelas y cuándo): para tu
-              agenda y para llevar la cuenta de los cupos.
+              <span className="text-ink">Tu foto de Microsoft</span>, solo si decides usarla en tu perfil. Si no, mostramos tus
+              iniciales.
+            </li>
+            <li>
+              <span className="text-ink">Tu carrera y tu semestre</span>, si los eliges en tu perfil. Son opcionales y la
+              Escuela no los verifica: sirven para organizar tu perfil. También tu facultad y tus intereses, si están en él.
+            </li>
+            <li>
+              <span className="text-ink">Tus inscripciones, favoritos, preguntas y reportes</span> sobre actividades: para tu
+              agenda, para llevar la cuenta de los cupos y para que la comunidad pueda preguntar y avisar de problemas.
+            </li>
+            <li>
+              <span className="text-ink">Un registro de acciones importantes</span> (ingresos, aprobaciones, cambios de
+              permisos, asistencias y exportaciones), con la dirección IP desde la que se hicieron: para la seguridad de la
+              aplicación. Se conserva 6 meses y luego se borra.
             </li>
           </ul>
+          <p>
+            <span className="text-ink">Quién ve tus datos.</span> El organizador de una actividad a la que te inscribes ve tu
+            nombre y tu correo. Las personas que la Escuela designa como aprobadoras ven las solicitudes de actividades, con
+            el nombre de quien las envía, y atienden los reportes. Los demás integrantes de la comunidad no ven tu correo ni
+            tu perfil.
+          </p>
           <p>No vendemos tus datos ni los usamos para publicidad. No hay analítica ni seguimiento de terceros.</p>
+        </Section>
+
+        <Section id="ubicacion" title="Tu ubicación">
+          <p>
+            Si usas «cómo llegar» y el navegador te lo permite, tu ubicación se usa solo en tu dispositivo para marcar tu
+            punto de partida. No la guardamos ni la enviamos a nuestros servidores. Si no la permites, eliges el punto de
+            partida a mano.
+          </p>
         </Section>
 
         <Section id="cookies" title="Cookies y almacenamiento">
@@ -108,6 +140,11 @@ export default function PrivacyPage() {
               <span className="text-ink">Microsoft</span> verifica tu identidad cuando accedes con tu cuenta de la Escuela.
               Nunca vemos tu contraseña.
             </li>
+            <li>
+              <span className="text-ink">Resend</span> envía los correos de la aplicación: la confirmación y la cancelación de
+              tus inscripciones y, si no los apagas en tu perfil, los recordatorios. Para enviarlos recibe tu correo y tu
+              nombre.
+            </li>
           </ul>
         </Section>
 
@@ -116,6 +153,11 @@ export default function PrivacyPage() {
             Según la Ley 1581 de 2012 (Habeas Data) puedes conocer, actualizar y rectificar tus datos; pedir prueba de la
             autorización que diste; saber el uso que se les ha dado; revocar la autorización o pedir que se supriman; y
             presentar quejas ante la Superintendencia de Industria y Comercio.
+          </p>
+          <p>
+            Desde tu perfil puedes descargar una copia de tus datos y apagar los recordatorios por correo. Los perfiles los
+            gestiona la Escuela: por eso no hay un botón para borrar la cuenta; si quieres que se supriman tus datos,
+            pídelo al contacto de datos de la Escuela y ellos lo atienden.
           </p>
           <p>
             El tratamiento de datos personales se rige por la política de tratamiento de datos de la Escuela
