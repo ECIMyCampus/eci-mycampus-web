@@ -2,6 +2,7 @@ import React from 'react';
 import Image from 'next/image';
 import { Wordmark } from '../brand/Wordmark';
 import { ManchasBubble } from '../brand/ManchasBubble';
+import { SchoolLogo } from '../brand/SchoolLogo';
 import { cn } from '../../lib/utils';
 import { manchasOutlineClass, manchasSize, manchasSrc } from '../../lib/brand/manchas';
 
@@ -28,14 +29,7 @@ export function AuthShell({ title, description, children, fineprint }: AuthShell
             <p className="mt-1.5 text-sm text-ink-muted">{description}</p>
             <div className="mt-8">{children}</div>
             <div className="mt-12 flex justify-center">
-              <Image
-                src="/brand/logo-eci-blanco.png"
-                alt="Escuela Colombiana de Ingeniería Julio Garavito"
-                width={485}
-                height={246}
-                priority
-                className="h-auto w-28 opacity-70"
-              />
+              <SchoolLogo variant="full" priority className="w-32 opacity-80" />
             </div>
             {fineprint && <div className="mt-4 space-y-1 text-center text-xs leading-relaxed text-ink-muted">{fineprint}</div>}
           </div>

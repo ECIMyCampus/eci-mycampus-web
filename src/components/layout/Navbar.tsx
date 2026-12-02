@@ -10,6 +10,7 @@ import { useSession } from '../../lib/session/session';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
 import { Wordmark } from '../brand/Wordmark';
+import { SCHOOL_NAME, SchoolLogo } from '../brand/SchoolLogo';
 import { isActivePath, navItemsFor } from './nav-items';
 
 export const Navbar: React.FC = () => {
@@ -19,9 +20,22 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 w-full border-b border-line bg-canvas">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5 rounded-control" aria-label="ECI MyCampus, inicio">
-          <Wordmark className="text-[15px]" />
-        </Link>
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-control" aria-label="ECI MyCampus, inicio">
+            <Wordmark className="text-[15px]" />
+          </Link>
+          {/* El logo de la Escuela va al lado del de la aplicación y lleva a su sitio. */}
+          <span aria-hidden="true" className="h-7 w-px shrink-0 bg-line-strong" />
+          <a
+            href="https://www.escuelaing.edu.co"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${SCHOOL_NAME} (se abre en una pestaña nueva)`}
+            className="flex shrink-0 items-center rounded-control opacity-90 transition-opacity duration-fast ease-out hover:opacity-100"
+          >
+            <SchoolLogo className="h-9 sm:h-10" priority />
+          </a>
+        </div>
 
         {/* Navegación de escritorio. En celular la reemplaza la barra inferior. */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
