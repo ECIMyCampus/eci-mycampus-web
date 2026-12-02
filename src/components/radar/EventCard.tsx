@@ -1,98 +1,114 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
-import { MapPin, Clock, Users, ArrowRight } from 'lucide-react';
+import { Check, MapPin, Users } from 'lucide-react';
 import { CampusEvent } from '../../types';
-import { formatEventTime, formatEventDate } from '../../lib/utils';
+import { isLiveEvent } from '../../lib/map/map-service';
+import { CATEGORY_LABELS, capacityLabel, priceLabel } from '../../lib/radar/radar-service';
+import { startsInLabel } from '../../lib/radar/schedule';
+import { formatEventTime } from '../../lib/utils';
+import { Button } from '../ui/Button';
 
 interface EventCardProps {
   event: CampusEvent;
+  /** Nombre legible del lugar. Si falta se muestra solo la ubicación específica. */
+  placeName?: string;
   onRegister?: (eventId: string) => void;
+  /** La persona ya tiene un cupo vigente: en lugar del botón se muestra «Inscrito». */
+  registered?: boolean;
+  /** La inscripción está en camino: el botón queda desactivado para no reservar dos veces. */
+  registering?: boolean;
 }
 
-export const EventCard: React.FC<EventCardProps> = ({ event, onRegister }) => {
-  const isLive = event.isLive || event.temporalStatus === 'EN_CURSO';
-  const hasCapacity = event.availableCapacity !== null && event.availableCapacity !== undefined;
-  const isFull = hasCapacity && event.availableCapacity === 0;
+/**
+ * Tarjeta de una actividad: la hora manda arriba (o «En vivo» con su luz verde), luego el título en grande, el lugar y
+ * lo que hace falta para inscribirse. Una actividad en vivo brilla en verde; las demás, en el gris cálido de la app.
+ */
+export const EventCard: React.FC<EventCardProps> = ({ event, placeName, onRegister, registered = false, registering = false }) => {
+  const live = isLiveEvent(event);
+  const capacity = event.availableCapacity;
+  const hasCapacity = capacity !== null && capacity !== undefined;
+  const full = hasCapacity && capacity <= 0;
+  const soon = live ? null : startsInLabel(event.startTime);
 
   return (
-    <article className="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 p-4 transition-all duration-300 hover:border-slate-700 hover:bg-slate-900/90 hover:shadow-xl hover:shadow-eci-red/5">
-      {/* Badge Superior: Estado Temporal y Categoría */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2">
-          {isLive ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
-              EN VIVO
+    <article data-live={live} className="event-card relative flex h-full flex-col p-5">
+      <div className="flex items-start justify-between gap-3">
+        {live ? (
+          <span className="inline-flex items-center gap-2 text-sm font-semibold text-live">
+            <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+              <span className="absolute inset-0 animate-ping rounded-full bg-live/60 motion-reduce:hidden" />
+              <span className="relative h-2.5 w-2.5 rounded-full bg-live" />
             </span>
-          ) : (
-            <span className="inline-flex items-center rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-400">
-              {formatEventDate(event.startTime)}
-            </span>
-          )}
-          <span className="inline-flex items-center rounded-full bg-eci-red/10 px-2.5 py-0.5 text-xs font-medium text-eci-red-light border border-eci-red/20">
-            {event.category}
+            En vivo
           </span>
-        </div>
-
-        {/* Precio o Gratuito */}
-        <span className="text-xs font-semibold text-slate-300">
-          {Number(event.price) > 0 ? `$${Number(event.price).toLocaleString('es-CO')}` : 'Gratis'}
+        ) : (
+          <span className="font-program text-2xl font-extrabold leading-none tracking-[-0.02em] tabular-nums text-ink">
+            {formatEventTime(event.startTime)}
+          </span>
+        )}
+        <span className="flex min-w-0 items-center gap-1.5 pt-0.5 text-xs text-ink-subtle">
+          <span className="truncate">{CATEGORY_LABELS[event.category] ?? event.category}</span>
+          <span aria-hidden="true">·</span>
+          <span className="flex-shrink-0 tabular-nums">{priceLabel(event.price)}</span>
         </span>
       </div>
+      {soon && <p className="mt-1.5 text-xs font-medium text-accent-ink">{soon}</p>}
 
-      {/* Título y Resumen */}
-      <h3 className="text-base font-bold text-slate-100 group-hover:text-white transition-colors line-clamp-2">
-        {event.title}
-      </h3>
-      <p className="mt-1 text-xs text-slate-400 line-clamp-2 leading-relaxed">
-        {event.description}
-      </p>
+      {/* El enlace del título se extiende a toda la tarjeta; los botones quedan por encima. */}
+      <h4
+        className="mt-4 line-clamp-2 font-program text-xl font-bold leading-[1.08] tracking-[-0.015em] text-ink sm:text-[1.35rem]"
+        title={event.title}
+      >
+        <Link href={`/eventos/${event.id}`} className="rounded-control after:absolute after:inset-0 after:rounded-card">
+          {event.title}
+        </Link>
+      </h4>
+      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-muted">{event.description}</p>
 
-      {/* Datos Espacio-Temporales */}
-      <div className="mt-3 flex flex-wrap items-center gap-y-1.5 gap-x-4 text-xs text-slate-400">
-        <div className="flex items-center gap-1.5 text-sky-400">
-          <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-          <span className="font-medium text-slate-300">{event.buildingId}</span>
-          <span className="text-slate-500">• {event.specificLocation}</span>
+      <dl className="mt-4 space-y-1.5 text-sm text-ink-muted">
+        <div className="flex items-start gap-2">
+          <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-ink-subtle" aria-hidden="true" />
+          <dt className="sr-only">Lugar</dt>
+          <dd className="min-w-0 [overflow-wrap:anywhere]">
+            {placeName && <span className="font-medium text-ink">{placeName}</span>}
+            {placeName && event.specificLocation && ' · '}
+            {event.specificLocation}
+          </dd>
         </div>
-        <div className="flex items-center gap-1.5 text-amber-400">
-          <Clock className="h-3.5 w-3.5 flex-shrink-0" />
-          <span>{formatEventTime(event.startTime)} - {formatEventTime(event.endTime)}</span>
+        <div className="flex items-center gap-2 pl-6 tabular-nums">
+          <dt className="sr-only">Horario</dt>
+          <dd>
+            {formatEventTime(event.startTime)} – {formatEventTime(event.endTime)}
+          </dd>
         </div>
-      </div>
+      </dl>
 
-      {/* Barra de Cupos y Acción */}
-      <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-3">
-        {hasCapacity ? (
-          <div className="flex items-center gap-1.5 text-xs">
-            <Users className="h-3.5 w-3.5 text-slate-400" />
-            <span className={isFull ? 'font-semibold text-rose-400' : 'text-slate-300'}>
-              {isFull ? 'Aforo Lleno' : `${event.availableCapacity} cupos libres`}
-            </span>
-          </div>
-        ) : (
-          <span className="text-xs text-slate-400">Acceso libre</span>
-        )}
-
-        <div className="flex items-center gap-2">
-          {event.requiresRegistration && onRegister && !isFull && (
-            <button
-              onClick={() => onRegister(event.id)}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-eci-red px-3 text-xs font-semibold text-white hover:bg-eci-red-light transition-all min-h-touch min-w-touch"
-            >
-              Inscribirme
-            </button>
+      <div className="mt-auto flex min-h-9 items-center justify-between gap-3 pt-5">
+        <span className={`flex items-center gap-1.5 text-xs ${full ? 'font-semibold text-accent-ink' : 'text-ink-muted'}`}>
+          {hasCapacity ? (
+            <>
+              <Users className="h-3.5 w-3.5" aria-hidden="true" />
+              {capacityLabel(capacity)}
+            </>
+          ) : (
+            'Acceso libre'
           )}
-          <Link
-            href={`/eventos/${event.id}`}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-all min-h-touch min-w-touch"
-            aria-label="Ver detalles del evento"
-          >
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+        </span>
+
+        {registered ? (
+          <span className="relative inline-flex items-center gap-1.5 text-xs font-semibold text-live">
+            <Check className="h-4 w-4" aria-hidden="true" />
+            Inscrito
+          </span>
+        ) : (
+          event.requiresRegistration &&
+          onRegister &&
+          !full && (
+            <Button size="sm" className="relative" disabled={registering} onClick={() => onRegister(event.id)}>
+              Inscribirme
+            </Button>
+          )
+        )}
       </div>
     </article>
   );

@@ -1,24 +1,60 @@
 import type { Metadata, Viewport } from 'next';
+import { Bricolage_Grotesque, Inter, Sora } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '../components/layout/Navbar';
 import { BottomNav } from '../components/layout/BottomNav';
+import { Toaster } from 'sonner';
+import { SessionProvider } from '../lib/session/session';
+import { RegistrationsProvider } from '../lib/registrations/registrations';
+import { SplashScreen } from '../components/brand/SplashScreen';
+import { SiteFooter } from '../components/layout/SiteFooter';
+import { siteUrl } from '../lib/site';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+/** Tipografía del logotipo (Sora 800 para «ECI», Sora 400 para «MyCampus»). */
+const sora = Sora({ subsets: ['latin'], weight: ['400', '800'], variable: '--font-sora', display: 'swap' });
+
+/** Voz de los nombres de las carreras: una grotesca expresiva y condensada, con más carácter que Inter y más aire que Sora. */
+const program = Bricolage_Grotesque({
+  subsets: ['latin'],
+  axes: ['opsz', 'wdth'],
+  variable: '--font-program',
+  display: 'swap',
+});
+
+const TITLE = 'ECI-MyCampus | Escuela Colombiana de Ingeniería Julio Garavito';
+const DESCRIPTION = 'Radar de eventos en vivo, mapa ilustrado interactivo y vida universitaria de la Escuela Colombiana de Ingeniería.';
 
 export const metadata: Metadata = {
-  title: 'ECI-MyCampus | Escuela Colombiana de Ingeniería Julio Garavito',
-  description: 'Radar de eventos en vivo, mapa ilustrado interactivo y vida universitaria de la Escuela Colombiana de Ingeniería.',
+  metadataBase: new URL(siteUrl()),
+  title: TITLE,
+  description: DESCRIPTION,
+  // Cómo se ve el enlace al compartirlo en mensajes y redes.
+  openGraph: {
+    type: 'website',
+    siteName: 'ECI MyCampus',
+    locale: 'es_CO',
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'ECI MyCampus' }],
+  },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/og.png'] },
   manifest: '/manifest.json',
   icons: {
-    icon: '/icon-192.png',
-    apple: '/icon-192.png',
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: '/apple-icon.png',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#8B0000',
+  themeColor: '#0a0a0b',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Permite que el contenido llegue bajo la muesca; las barras respetan la zona segura.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -27,11 +63,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className="dark">
-      <body className="min-h-screen bg-slate-950 text-slate-100 antialiased font-sans flex flex-col pb-16 md:pb-0">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <BottomNav />
+    <html lang="es" className={`dark ${inter.variable} ${sora.variable} ${program.variable}`}>
+      <body className="flex min-h-dvh flex-col bg-canvas font-sans text-ink antialiased">
+        <SessionProvider>
+          <RegistrationsProvider>
+          <SplashScreen />
+          <Navbar />
+          {/* El espacio inferior deja libre la barra de navegación del celular. */}
+          <main className="flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
+          <SiteFooter />
+          <BottomNav />
+          {/* Arriba al centro: no tapa la barra inferior ni los botones de acción del celular. */}
+          <Toaster theme="dark" position="top-center" closeButton />
+          </RegistrationsProvider>
+        </SessionProvider>
       </body>
     </html>
   );

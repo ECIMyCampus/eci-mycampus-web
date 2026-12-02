@@ -5,4 +5,494 @@
 :root {
   --eci-red: #8B0000;
   --eci-dark: #0f1115;
+
+  /* Tokens de color (canales RGB, para poder aplicar opacidad desde Tailwind). */
+  --canvas: 10 10 11;
+  --surface: 20 20 22;
+  --surface-raised: 30 30 33;
+  --line: 39 39 42;
+  --line-strong: 63 63 70;
+  --ink: 244 244 245;
+  --ink-muted: 161 161 170;
+  --ink-subtle: 113 113 122;
+  --accent: 165 29 36;
+  --accent-hover: 190 40 48;
+  --accent-ink: 242 110 116;
+  --live: 52 211 153;
+  --logo-red: 228 32 43;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Foco visible y uniforme para teclado. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-ink));
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  /* Zona segura inferior (barra de gestos del celular). */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Respuesta al toque: el control cede un poco al presionarlo. */
+  .pressable {
+    transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .pressable:active {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pressable {
+      transition: none;
+    }
+
+    .pressable:active {
+      transform: none;
+    }
+  }
+}
+
+/* ---------- Mapa interactivo del campus ---------- */
+.campus-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Edificio: pin rojo ECI. */
+.campus-pin--building {
+  background: #a51d24;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.45);
+}
+
+/* Escenario deportivo: círculo claro con borde punteado. Se distingue por la forma, no por el color. */
+.campus-pin--sports {
+  background: #e4e4e7;
+  color: #18181b;
+  border: 2px dashed #52525b;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.45);
+}
+
+/* El pin no se escala con transform: Mapbox usa esa propiedad para ubicarlo. */
+.campus-pin:focus-visible,
+.campus-pin.is-hovered,
+.campus-pin.is-selected {
+  z-index: 2;
+  filter: brightness(1.2);
+  outline: 3px solid rgb(var(--accent-ink));
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .campus-pin:hover {
+    z-index: 2;
+    filter: brightness(1.2);
+  }
+}
+
+.campus-pin__label {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.campus-pin:focus-visible .campus-pin__label,
+.campus-pin.is-hovered .campus-pin__label {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .campus-pin:hover .campus-pin__label {
+    opacity: 1;
+  }
+}
+
+.campus-pin__live,
+.campus-pin__count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  border: 2px solid #0f172a;
+  border-radius: 999px;
+}
+
+.campus-pin__live {
+  width: 14px;
+  height: 14px;
+  background: rgb(var(--live));
+}
+
+.campus-pin__count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  background: #0f172a;
+  color: #f1f5f9;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-pin__label { transition: none; }
+}
+
+/* ---------- Base para celular ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Sin espera de doble toque y sin selección de texto al mantener presionado un control. */
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* iOS amplía la página si un campo tiene letra menor a 16 px. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Entrada de contenido que reemplaza a un marcador de carga: solo opacidad, corta y sin desplazamiento. */
+@layer utilities {
+  .enter {
+    animation: enter 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Contorno del edificio con luz que recorre (pantalla de bienvenida) ---------- */
+.led-outline,
+.led-outline::after {
+  -webkit-mask: url('/brand/edificio-e-lineas.webp') 70% center / cover no-repeat;
+  mask: url('/brand/edificio-e-lineas.webp') 70% center / cover no-repeat;
+}
+
+/* Capa base: el dibujo en blanco tenue. */
+.led-outline {
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.28);
+}
+
+/* Capa de luz: una franja clara que recorre las líneas, como un LED. */
+.led-outline::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255) 50%, transparent 62%) 108% 0 / 300% 100% no-repeat;
+  animation: led-sweep 9s ease-in-out infinite;
+}
+
+/*
+ * La franja entra por la izquierda y sale por la derecha, fuera de la vista en los dos extremos, y se queda un tiempo
+ * fuera antes de repetirse. Sin esto, el último fotograma dejaba la franja a media pantalla y al reiniciar saltaba.
+ */
+@keyframes led-sweep {
+  0% {
+    background-position: 108% 0;
+  }
+  70%,
+  100% {
+    background-position: -8% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led-outline::after {
+    animation: none;
+    background-position: 50% 0;
+    opacity: 0.5;
+  }
+}
+
+/* Contorno blanco fino alrededor de una figura recortada (Manchas) para que se despegue del fondo oscuro. */
+.sticker-outline {
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
+}
+
+/* Entrada de Manchas: sube desde abajo de la pantalla. */
+@keyframes mascot-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+.mascot-rise {
+  animation: mascot-rise 600ms cubic-bezier(0.23, 1, 0.32, 1) 250ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-rise {
+    animation: none;
+  }
+}
+
+/* Velo detrás del logotipo de la pantalla de entrada: oscurece el centro para que las letras se lean sobre el dibujo. */
+.logo-scrim {
+  background: radial-gradient(ellipse 38% 30% at 50% 50%, rgb(var(--canvas) / 0.85), rgb(var(--canvas) / 0.55) 60%, transparent 100%);
+}
+
+/* Globo de Manchas: aparece después de que ella llega. */
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+
+.bubble-in {
+  transform-origin: right center;
+  animation: bubble-in 400ms cubic-bezier(0.23, 1, 0.32, 1) 1000ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble-in {
+    animation: none;
+  }
+}
+
+/* ---------- Cuadros de las carreras: color oficial con luz, textura y un destello que pasa ---------- */
+.font-program {
+  font-stretch: 88%;
+  font-optical-sizing: auto;
+}
+
+/* El color oficial va de base; encima, una luz que cae desde arriba a la izquierda y una sombra suave abajo. */
+/* El que lo use pone su propia posición (relative o absolute): las capas de luz se anclan a ella. */
+/* El texto es del mismo color en todos los cuadros; el halo oscuro y la sombra de abajo lo mantienen legible sobre los claros. */
+.program-tile {
+  isolation: isolate;
+  color: #fafafa;
+  text-shadow:
+    0 1px 1px rgb(0 0 0 / 0.4),
+    0 2px 14px rgb(0 0 0 / 0.55);
+  background-color: var(--tile);
+  background-image:
+    radial-gradient(130% 95% at 14% 4%, rgb(255 255 255 / 0.3), transparent 58%),
+    linear-gradient(0deg, rgb(0 0 0 / 0.34), transparent 55%),
+    linear-gradient(165deg, rgb(255 255 255 / 0.1), transparent 38%, rgb(0 0 0 / 0.16));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 22px 46px -18px color-mix(in srgb, var(--tile) 75%, transparent),
+    0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+/* Grano fino: quita el aspecto plano de un color liso. */
+.program-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Destello: una franja de luz cruza el cuadro de vez en cuando, desfasada entre cuadros. */
+.program-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 38%, rgb(255 255 255 / 0.34) 50%, transparent 62%) 170% 0 / 260% 100% no-repeat;
+  animation: tile-sheen 9s ease-in-out infinite;
+  animation-delay: var(--sheen-delay, 0s);
+}
+
+@keyframes tile-sheen {
+  0%,
+  58% {
+    background-position: 170% 0;
+  }
+  100% {
+    background-position: -70% 0;
+  }
+}
+
+/* Recorrido: cada fila lleva cuatro copias del mismo tramo y se desplaza una cuarta parte, así el bucle no se nota. */
+@keyframes marquee-left {
+  to {
+    transform: translate3d(-25%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-25%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.marquee-track[data-direction='left'] {
+  animation-name: marquee-left;
+}
+
+.marquee-track[data-direction='right'] {
+  animation-name: marquee-right;
+}
+
+.marquee-scene[data-paused='true'] .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .program-tile::before {
+    animation: none;
+    background-position: 50% 0;
+    opacity: 0.4;
+  }
+
+  .marquee-track {
+    animation: none;
+    transform: translate3d(-12.5%, 0, 0);
+  }
+}
+
+/* ---------- Fondo de letras (LetterGlitch, de React Bits) ---------- */
+.letter-glitch {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.letter-glitch-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Tarjetas de actividades del radar ---------- */
+.event-card {
+  isolation: isolate;
+  border-radius: 1rem;
+  border: 1px solid rgb(var(--line));
+  background-color: rgb(var(--surface));
+  background-image:
+    radial-gradient(120% 80% at 8% 0%, rgb(255 255 255 / 0.07), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 40%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 14px 30px -22px rgb(0 0 0 / 0.9);
+  transition:
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+/* Grano fino, el mismo de los cuadros de las carreras. */
+.event-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Lo que está en vivo brilla en verde. */
+.event-card[data-live='true'] {
+  border-color: rgb(var(--live) / 0.38);
+  background-image:
+    radial-gradient(120% 90% at 8% 0%, rgb(var(--live) / 0.18), transparent 58%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 40%);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--live) / 0.3),
+    0 22px 50px -26px rgb(var(--live) / 0.55);
+}
+
+@media (hover: hover) {
+  .event-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--line-strong));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 24px 48px -24px rgb(var(--accent) / 0.55);
+  }
+
+  .event-card[data-live='true']:hover {
+    border-color: rgb(var(--live) / 0.6);
+    box-shadow:
+      inset 0 1px 0 rgb(var(--live) / 0.4),
+      0 26px 56px -24px rgb(var(--live) / 0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card:hover {
+    transform: none;
+  }
 }

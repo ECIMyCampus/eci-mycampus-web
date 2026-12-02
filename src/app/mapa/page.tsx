@@ -1,28 +1,27 @@
 import React from 'react';
-import { CampusMapViewer } from '../../components/map/CampusMapViewer';
-import { MapPin, Info } from 'lucide-react';
+import { CampusMap } from '../../components/map/CampusMap';
+import { MapConsent } from '../../components/map/MapConsent';
+
+export const metadata = {
+  title: 'Mapa del campus | ECI-MyCampus',
+  description: 'El campus de la Escuela en un mapa: edificios, escenarios deportivos y lo que está pasando en cada lugar.',
+};
 
 export default function MapaPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <MapPin className="h-5 w-5 text-sky-400" />
-            <h1 className="text-xl font-bold text-white">Mapa Interactivo del Campus ECI</h1>
-          </div>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Toca cualquier edificio para consultar sus laboratorios, decanaturas y eventos programados.
-          </p>
-        </div>
+    <div className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6">
+      <header className="max-w-2xl">
+        <h1 className="text-2xl font-semibold text-ink sm:text-3xl">Mapa del campus</h1>
+        <p className="mt-1 text-sm text-ink-muted">
+          Toca un punto para ver el lugar y lo que está pasando allí ahora mismo.
+          <span className="md:hidden"> En el celular, mueve el mapa con dos dedos.</span>
+        </p>
+      </header>
 
-        <div className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 border border-slate-800 px-3 py-1.5 text-xs text-slate-300">
-          <Info className="h-3.5 w-3.5 text-amber-400" />
-          <span>Usa dos dedos para zoom en el celular</span>
-        </div>
-      </div>
-
-      <CampusMapViewer />
+      {/* El mapa lo sirve Mapbox: no se carga hasta que la persona lo acepte. */}
+      <MapConsent>
+        <CampusMap showList />
+      </MapConsent>
     </div>
   );
 }

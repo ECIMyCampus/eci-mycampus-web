@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taller de logo y tipografía · ECI MyCampus</title>
+<style>
+  :root{--canvas:#0b0b0d;--surface:#141417;--raised:#1b1b20;--line:#26262d;--line-strong:#3a3a44;--ink:#f5f5f7;--muted:#a6a6b2;--subtle:#6f6f7c;--guinda:#a51d24;--guinda-soft:#f26e74;--oro:#e3a21a;--r:14px}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--canvas);color:var(--ink);font:400 15px/1.55 system-ui,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header{padding:40px 0 20px}
+  h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.02em;line-height:1.15}
+  h2{font-size:22px;letter-spacing:-.01em;margin:44px 0 6px}
+  p.lead{color:var(--muted);max-width:68ch;margin-top:8px}
+  .eyebrow{font-size:12px;color:var(--guinda-soft);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .builder{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px}
+  @media(min-width:900px){.builder{grid-template-columns:340px minmax(0,1fr);align-items:start}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+  .panel.sticky{position:sticky;top:12px}
+  label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+  select,input[type=range]{width:100%}
+  select{background:var(--raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}
+  .seg button{background:var(--raised);color:var(--muted);border:1px solid var(--line-strong);border-radius:99px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+  .seg button[aria-pressed=true]{background:var(--ink);color:var(--canvas);border-color:var(--ink)}
+  .stage{overflow:hidden;background:var(--canvas);border:1px solid var(--line);border-radius:var(--r);display:grid;place-items:center;min-height:200px;padding:28px 16px}
+  .stage.light{background:#f5f5f7}
+  .preview{display:grid;gap:12px}
+  .minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .out{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);background:var(--raised);border-radius:10px;padding:10px;word-break:break-word}
+  .logo{display:inline-flex;align-items:center;white-space:nowrap;line-height:1}
+  .stepper{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-weight:600}
+  .stepper span{flex:1}
+  .stepper button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line-strong);background:var(--raised);color:var(--ink);font:600 18px system-ui;cursor:pointer}
+  .stepper button:active{transform:scale(.94)}
+  .stepper output{min-width:46px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;font-size:14px}
+  .lw{position:relative;display:inline-grid;place-items:center}
+  .lw .bgu{position:absolute;left:50%;top:50%;height:auto;pointer-events:none;user-select:none}
+  .logo.stack{flex-direction:column;align-items:flex-start}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;text-align:left;color:inherit;font:inherit;display:grid;gap:10px;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:var(--line-strong)}.card:active{transform:scale(.985)}
+  .card[aria-pressed=true]{border-color:var(--oro)}
+  .card .cv{background:var(--canvas);border-radius:10px;display:grid;place-items:center;min-height:96px;padding:12px}
+  .card small{color:var(--muted);font-size:12px}
+  .card b{font-size:13px}
+  .fontgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));margin-top:16px}
+  .fcard .t{font-size:26px;line-height:1.15;letter-spacing:-.02em;margin-bottom:6px}
+  .fcard .b{font-family:Inter,system-ui;color:var(--muted);font-size:14px}
+  .pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+  .app{display:flex;align-items:center;gap:14px}
+  footer{padding:40px 0;color:var(--subtle);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Manual de identidad · taller</p>
+  <h1>Logo y tipografía</h1>
+  <p class="lead">Prueba combinaciones. Arriba armas el logo con una tipografía para «ECI» y otra para «MyCampus», con o sin pin. Más abajo hay parejas ya armadas y las opciones de títulos para la app. Cuando algo te guste, pulsa «Copiar configuración» y pégamela en el chat.</p>
+</header>
+
+<div class="builder">
+  <div class="panel sticky" id="controls">
+    <label>Tipografía de «ECI»<select id="fEci"></select></label>
+    <div class="row2">
+      <label>Grosor ECI<select id="wEci"></select></label>
+      <label>Grosor MyCampus<select id="wMy"></select></label>
+    </div>
+    <label>Tipografía de «MyCampus»<select id="fMy"></select></label>
+    <div>
+      <label style="margin-bottom:6px">Pin</label>
+      <div class="seg" id="pinSeg"></div>
+    </div>
+    <div>
+      <label style="margin-bottom:6px">Color de «MyCampus»</label>
+      <div class="seg" id="colSeg"></div>
+    </div>
+    <div><label style="margin-bottom:6px">Cursiva</label><div class="seg" id="itSeg"></div></div>
+    <div><label style="margin-bottom:6px">Estilo de «ECI»</label><div class="seg" id="outSeg"></div></div>
+    <label>Inicial de «MyCampus» en otra tipografía<select id="fInit"></select></label>
+    <label>Tamaño de la inicial<input type="range" id="initScale" min="100" max="300" value="170"></label>
+    <div><label style="margin-bottom:6px">Posición del pin</label><div class="seg" id="posSeg"></div></div>
+    <div><label style="margin-bottom:6px">Curva de la universidad al fondo</label><div class="seg" id="bgSeg"></div></div>
+    <label>Tamaño del fondo<input type="range" id="bgSize" min="20" max="200" value="90"></label>
+    <label>Visibilidad del fondo<input type="range" id="bgOp" min="3" max="60" value="25"></label>
+    <label>Posición vertical del fondo<input type="range" id="bgY" min="-60" max="60" value="0"></label>
+    <label>Recorte del fondo alrededor de «MyCampus»<input type="range" id="cut" min="0" max="60" value="0"></label>
+    <div class="row2">
+      <div><label style="margin-bottom:6px">Disposición</label><div class="seg" id="layoutSeg"></div></div>
+      <div><label style="margin-bottom:6px">Mayúsculas</label><div class="seg" id="caseSeg"></div></div>
+    </div>
+    <label>Estirar «ECI» en alto<input type="range" id="stretch" min="80" max="240" value="100"></label>
+    <div id="ovBox" style="display:none;gap:12px;grid-template-columns:1fr">
+      <label>Superposición de «MyCampus»<input type="range" id="ovY" min="-40" max="100" value="40"></label>
+    </div>
+    <label>Espaciado de letras (ECI; MyCampus lo sigue si no lo tocas)<input type="range" id="track" min="-6" max="20" value="-2"></label>
+    <label>Espaciado de «MyCampus»<input type="range" id="trackMy" min="-6" max="40" value="-2"></label>
+    <div class="stepper" data-k="eciMul"><span>Tamaño de «ECI»</span><button type="button" data-d="-5" aria-label="Reducir ECI">−</button><output></output><button type="button" data-d="5" aria-label="Aumentar ECI">+</button></div>
+    <div class="stepper" data-k="myMul"><span>Tamaño de «MyCampus»</span><button type="button" data-d="-5" aria-label="Reducir MyCampus">−</button><output></output><button type="button" data-d="5" aria-label="Aumentar MyCampus">+</button></div>
+    <label>Tamaño general<input type="range" id="size" min="24" max="72" value="48"></label>
+    <div class="out" id="out"></div>
+    <div class="seg"><button id="copy" type="button" aria-pressed="true">Copiar configuración</button></div>
+  </div>
+
+  <div class="preview">
+    <div class="stage" id="stageDark"><span id="logoDark"></span></div>
+    <div class="minis">
+      <div class="stage light" style="min-height:120px"><span id="logoLight"></span></div>
+      <div class="stage" style="min-height:120px"><div class="app"><span id="iconPin"></span><span style="color:var(--muted);font-size:13px">Ícono de la app</span></div></div>
+      <div class="stage" style="min-height:120px;justify-items:start;padding-left:20px"><span id="logoSmall"></span></div>
+    </div>
+  </div>
+</div>
+
+<h2>Parejas ya armadas</h2>
+<p class="lead">Un clic carga la pareja en el taller de arriba.</p>
+<div class="grid" id="presets"></div>
+
+<h2>Referencias de tus imágenes</h2>
+<p class="lead">Las parejas de tus capturas. Muchas son fuentes comerciales o de prueba (PP Wooland, Quaker, Akzidenz-Grotesk, Monument, Larken…), así que uso la gratuita más parecida de Google Fonts y lo indico en cada tarjeta. Si tienes los archivos con licencia, los cargo tal cual.</p>
+<div class="grid" id="presetsRef"></div>
+
+<h2>Estilo póster (tus tres últimas referencias)</h2>
+<p class="lead">POWER Real, Money On My Mind y Fight Club comparten una idea: una palabra grande en serif de contraste alto y otra en cursiva que la cruza. Aquí «ECI» es la serif (se puede estirar en alto) y «MyCampus» la que cruza. Usa la disposición «Superpuesto» para ajustar cuánto se cruzan.</p>
+<div class="grid" id="presetsPoster"></div>
+
+<h2>Estilo póster, segunda tanda</h2>
+<p class="lead">Design Success, Pairing Styles, Beauty Design y Stroke Beauty. Aquí aparecen dos recursos nuevos: «ECI» en contorno (Stroke) y la inicial de «MyCampus» en otra tipografía, como la B en script de Beauty.</p>
+<div class="grid" id="presetsPoster2"></div>
+
+<h2>Estilo póster, tercera tanda</h2>
+<p class="lead">Fresca (serif alta con una línea pequeña muy espaciada debajo) y New Open (palabra corta en sans arriba, script grande rojo que sube sobre ella). Para ajustarlas usa los botones − y + de tamaño de «ECI» y «MyCampus» y el espaciado de «MyCampus».</p>
+<div class="grid" id="presetsPoster3"></div>
+
+<h2>Una sola tipografía para las dos palabras</h2>
+<p class="lead">El contraste lo dan el grosor y la cursiva de la misma familia: «ECI» firme y «MyCampus» ligero o en cursiva. Ordenadas de mayor a menor recomendación.</p>
+<div class="grid" id="presetsOne"></div>
+
+<h2>Formas del pin</h2>
+<p class="lead">Marcas mínimas para usar solas (ícono de la app, favicon, avatar del mapa).</p>
+<div class="pins" id="pinList"></div>
+
+<h2>Títulos de la app</h2>
+<p class="lead">Así se vería «Qué pasa en el campus» con cada tipografía de títulos, con Inter en el cuerpo. Pulsa una para usarla también en «ECI».</p>
+<div class="fontgrid" id="fonts"></div>
+
+<footer>Las tipografías se cargan desde Google Fonts solo para esta página de prueba; la app usará la elegida con <code>next/font</code>.</footer>
+</div>
+
+<script>
+const FONTS = {
+  'Sora':[400,600,700,800],'Space Grotesk':[400,500,700],'Outfit':[400,600,700,800],'Plus Jakarta Sans':[400,600,700,800],'Manrope':[400,600,700,800],
+  'Bricolage Grotesque':[400,600,700,800],'Syne':[500,700,800],'Unbounded':[400,600,700,900],'Archivo':[400,600,700,800],'Poppins':[400,600,700,800],
+  'Montserrat':[400,600,700,800],'Raleway':[400,600,700,800],'Oswald':[400,500,600,700],'Bebas Neue':[400],'Anton':[400],'Fraunces':[400,600,700,800],
+  'Playfair Display':[400,600,700,800],'DM Serif Display':[400],'Instrument Serif':[400],'Caveat':[500,700],'Pacifico':[400],'Space Mono':[400,700],
+  'JetBrains Mono':[400,600,700,800],'Inter':[400,600,700,800],'Lexend':[400,600,700,800],'Red Hat Display':[400,600,700,800],
+  'Libre Baskerville':[400,700],'Work Sans':[400,600,700,800],'Cardo':[400,700],'Josefin Sans':[300,400,600,700],'Questrial':[400],'Gloock':[400],
+  'Abril Fatface':[400],'Yeseva One':[400],'Bodoni Moda':[400,600,700,900],'Pinyon Script':[400],'Great Vibes':[400],'Allura':[400],'Mrs Saint Delafield':[400],
+  'Cormorant Garamond':[300,400,600,700],'Lilita One':[400],'League Gothic':[400],'Big Shoulders Display':[600,800,900],'Antonio':[400,700],
+  'Archivo Narrow':[400,600,700],'Italiana':[400],
+  'Jost':[400,500,700],'Yellowtail':[400],'Kaushan Script':[400],'Arimo':[400,700]
+};
+/* Familias con cursiva real y los grosores que la tienen. */
+const ITALICS = {'Playfair Display':[400,600,700,800],'Bodoni Moda':[400,600,700,900],'Libre Baskerville':[400,700],'Cormorant Garamond':[300,400,600,700],'Cardo':[400],'Instrument Serif':[400],'DM Serif Display':[400],'Fraunces':[400,600,700,800]};
+/* Un enlace por familia: si una falla, las demás siguen cargando. */
+Object.entries(FONTS).forEach(([f,w]) => {
+  const it = ITALICS[f];
+  const axis = it ? ':ital,wght@' + [...w.map(x => '0,' + x), ...it.map(x => '1,' + x)].join(';') : ':wght@' + w.join(';');
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + f.replace(/ /g,'+') + axis + '&display=swap';
+  document.head.appendChild(l);
+});
+
+const PINS = {
+  ninguno:{label:'Sin pin'},
+  e:{label:'Pin con E'},
+  punto:{label:'Pin clásico'},
+  contorno:{label:'Pin de contorno'},
+  ventanas:{label:'Pin con ventanas'},
+  halo:{label:'Pin con ondas'}
+};
+const PIN_PATH = 'M24 0C10.7 0 0 10.4 0 23.3c0 16 24 32.7 24 32.7s24-16.7 24-32.7C48 10.4 37.3 0 24 0z';
+function pinSvg(kind, h, fill='#e4202b', ink='#fff'){
+  if(kind==='ninguno') return '';
+  const w = Math.round(h*48/56);
+  let inner = '';
+  if(kind==='e') inner = `<path d="${PIN_PATH}" fill="${fill}"/><g fill="${ink}"><rect x="14" y="12" width="5" height="22" rx="1"/><rect x="14" y="12" width="19" height="5" rx="1"/><rect x="14" y="21.5" width="15" height="5" rx="1"/><rect x="14" y="29" width="19" height="5" rx="1"/></g>`;
+  if(kind==='punto') inner = `<path d="${PIN_PATH}" fill="${fill}"/><circle cx="24" cy="23" r="8.5" fill="${ink}"/>`;
+  if(kind==='contorno') inner = `<path d="${PIN_PATH}" fill="none" stroke="${fill}" stroke-width="4" stroke-linejoin="round" transform="translate(2 2) scale(.917)"/><circle cx="24" cy="23" r="6" fill="#e3a21a"/>`;
+  if(kind==='ventanas') inner = `<path d="${PIN_PATH}" fill="${fill}"/><g fill="${ink}"><rect x="12" y="11" width="10" height="10" rx="2"/><rect x="26" y="11" width="10" height="10" rx="2" opacity=".5"/><rect x="12" y="25" width="10" height="10" rx="2" opacity=".5"/></g><rect x="26" y="25" width="10" height="10" rx="2" fill="#e3a21a"/>`;
+  if(kind==='halo') inner = `<path d="${PIN_PATH}" fill="${fill}"/><circle cx="24" cy="23" r="5" fill="${ink}"/><circle cx="24" cy="23" r="11" fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width="2"/>`;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 48 56" aria-hidden="true" style="flex:none">${inner}</svg>`;
+}
+
+const COLORS = {rojo:['Rojo puro','#e4202b'],blanco:['Blanco','#ffffff'],oro:['Oro','#e3a21a'],guinda:['Guinda Manchas','#a9073e']};
+const state = {fEci:'Sora',wEci:700,fMy:'Sora',wMy:700,pin:'ninguno',col:'rojo',layout:'v',pinPos:'top',upper:'none',track:-2,size:48,bg:true,bgSize:90,bgOp:25,bgY:0,iEci:false,iMy:false,stretch:100,ovY:40,ovSize:100,outEci:false,fInit:'',initScale:170,eciMul:100,myMul:100,trackMy:null,cut:0};
+
+const BG_SRC = location.pathname.includes('_preview') ? '/brand/curva-eci.webp' : '../../public/brand/curva-eci.webp';
+function logoHTML(s, {size=s.size, light=false}={}){
+  const eci = light ? '#111' : '#fff';
+  const my = s.col==='blanco' && light ? '#111' : COLORS[s.col][1];
+  const t = s.track/100;
+  const tm = (s.trackMy==null ? s.track : s.trackMy)/100;
+  const cap = (txt)=> s.upper==='all' ? txt.toUpperCase() : txt;
+  const pin = pinSvg(s.pin, Math.round(size*1.05), '#e4202b', '#fff');
+  const gap = Math.round(size*.28);
+  const k = (s.stretch||100)/100;
+  const lh = 1;
+  const over = s.layout==='o';
+  const eciSize = (over ? size*1.9 : size) * (s.eciMul||100)/100;
+  /* Letras nítidas sobre el dibujo del fondo: un borde duro del color del fondo recorta las líneas alrededor de cada letra, sin difuminado. */
+  const halo = light ? '#f5f5f7' : '#0b0b0d';
+  const knock = 'paint-order:stroke fill;stroke-linejoin:round;-webkit-text-stroke:.12em ' + halo + ';';
+  const knockMy = 'paint-order:stroke fill;stroke-linejoin:round;-webkit-text-stroke:' + ((s.cut||0)/100) + 'em ' + halo + ';';
+  const eciCss = "font-family:'"+s.fEci+"',sans-serif;font-weight:"+s.wEci+";font-style:"+(s.iEci?'italic':'normal')+";"+(s.outEci?"color:transparent;-webkit-text-stroke:"+Math.max(1.5,eciSize*.03)+"px "+eci+";":"color:"+eci+";")+"font-size:"+eciSize+"px;letter-spacing:"+t+"em;line-height:"+lh+";display:inline-block;transform:scaleY("+k+");margin:"+((k-1)*eciSize*.5)+"px 0;"+(over?'grid-area:1/1;align-self:start;':'');
+  const myCss = "font-family:'"+s.fMy+"',sans-serif;font-weight:"+s.wMy+";font-style:"+(s.iMy?'italic':'normal')+";color:"+my+";letter-spacing:"+tm+"em;line-height:"+lh+";" +
+    (over ? "font-size:"+(size*1.5*(s.myMul||100)/100)+"px;grid-area:1/1;align-self:end;justify-self:center;position:relative;z-index:2;transform:translateY("+(s.ovY||0)+"%);white-space:nowrap;"
+          : "font-size:"+(size*(s.myMul||100)/100)+"px;" + (s.layout==='h' ? "margin-left:"+Math.round(size*.18)+"px;" : ""));
+  const rest = cap('MyCampus');
+  const myWord = s.fInit ? '<span style="font-family:\''+s.fInit+'\',cursive;font-weight:400;font-style:normal;font-size:'+s.initScale+'%;line-height:0">'+rest.charAt(0)+'</span>'+rest.slice(1) : rest;
+  const words = '<span style="'+eciCss+(s.bg&&s.cut&&!s.outEci?knock:'')+'">'+cap('ECI')+'</span><span style="'+myCss+(s.bg&&s.cut?knockMy:'')+'">'+myWord+'</span>';
+  const top = s.pinPos==='top';
+  const inner = over
+    ? '<span style="display:inline-grid;place-items:center;text-align:center;padding-bottom:'+Math.round(size*.5)+'px">'+words+'</span>'
+    : s.layout==='h'
+      ? '<span style="display:inline-flex;align-items:baseline">'+words+'</span>'
+      : '<span style="display:inline-flex;flex-direction:column;align-items:center;text-align:center;gap:0">'+words+'</span>';
+  const logo = '<span class="logo" style="gap:'+gap+'px;'+(top?'flex-direction:column;align-items:center;':'')+'">'+pin+inner+'</span>';
+  if(!s.bg) return logo;
+  const bg = '<img class="bgu" alt="" src="'+BG_SRC+'" style="width:'+s.bgSize+'%;opacity:'+(s.bgOp/100)+';transform:translate(-50%,calc(-50% + '+s.bgY+'%));'+(light?'filter:invert(1);':'')+'">';
+  return '<span class="lw">'+bg+logo+'</span>';
+}
+
+/* Reduce el logo para que quepa en su recuadro. */
+function fit(root=document){
+  root.querySelectorAll('.stage,.cv').forEach(box=>{
+    const l=box.querySelector('.logo'); if(!l) return;
+    l.style.zoom=1;
+    const avail=box.clientWidth-32, w=l.getBoundingClientRect().width;
+    if(w>avail) l.style.zoom=(avail/w).toFixed(3);
+  });
+}
+function weightsFor(f){return FONTS[f]||[400,700]}
+function nearest(list,w){return list.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a)}
+
+function render(){
+  document.getElementById('logoDark').innerHTML = logoHTML(state);
+  document.getElementById('logoLight').innerHTML = logoHTML(state,{size:Math.min(state.size,34),light:true});
+  document.getElementById('logoSmall').innerHTML = logoHTML(state,{size:22});
+  document.getElementById('iconPin').innerHTML = state.pin==='ninguno' ? '<span style="color:var(--subtle)">—</span>' : `<span style="display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:#141417;border:1px solid #26262d">${pinSvg(state.pin,38)}</span>`;
+  document.getElementById('out').textContent = JSON.stringify({eci:`${state.fEci} ${state.wEci}`,mycampus:`${state.fMy} ${state.wMy}`,pin:state.pin,colorMyCampus:state.col,disposicion:({h:'horizontal',v:'apilado centrado',o:'superpuesto'})[state.layout],posicionPin:state.pinPos,recorteFondoMyCampus:state.cut,contornoECI:state.outEci,inicialMyCampus:state.fInit?{fuente:state.fInit,tamanoPct:state.initScale}:null,estirarECI:state.stretch,tamanoECIPct:state.eciMul,tamanoMyCampusPct:state.myMul,espaciadoMyCampus:state.trackMy==null?state.track:state.trackMy,superposicion:state.layout==='o'?{abajoPct:state.ovY}:null,cursiva:{eci:state.iEci,mycampus:state.iMy},fondoUniversidad:state.bg?{tamanoPct:state.bgSize,visibilidadPct:state.bgOp,posicionVerticalPct:state.bgY}:false,mayusculas:state.upper==='all',espaciado:state.track});
+  for(const [id,key,font] of [['wEci','wEci','fEci'],['wMy','wMy','fMy']]){
+    const sel=document.getElementById(id), ws=weightsFor(state[font]);
+    sel.innerHTML = ws.map(w=>`<option value="${w}" ${w===state[key]?'selected':''}>${w}</option>`).join('');
+  }
+  document.getElementById('fEci').value = state.fEci; document.getElementById('fMy').value = state.fMy;
+  for(const k of ['bgSize','bgOp','bgY']) document.getElementById(k).value = state[k];
+  setSeg('itSeg', [['iEci','ECI'],['iMy','MyCampus']], null, k=>{state[k]=!state[k];render()}, k=>state[k]);
+  setSeg('outSeg', [['fill','Relleno'],['out','Contorno']], state.outEci?'out':'fill', v=>{state.outEci=v==='out';render()});
+  document.getElementById('fInit').value = state.fInit; document.getElementById('initScale').value = state.initScale;
+  setSeg('bgSeg', [[true,'Con fondo'],[false,'Sin fondo']].map(([k,l])=>[String(k),l]), String(state.bg), v=>{state.bg=v==='true';render()});
+  document.getElementById('cut').value = state.cut;
+  document.getElementById('track').value = state.track;
+  document.getElementById('trackMy').value = state.trackMy==null ? state.track : state.trackMy;
+  document.querySelectorAll('.stepper output').forEach(o=>{o.textContent = state[o.parentElement.dataset.k] + '%'}); document.getElementById('size').value = state.size;
+  setSeg('pinSeg', Object.entries(PINS).map(([k,v])=>[k,v.label]), state.pin, v=>{state.pin=v;render()});
+  setSeg('colSeg', Object.entries(COLORS).map(([k,v])=>[k,v[0]]), state.col, v=>{state.col=v;render()});
+  setSeg('layoutSeg', [['h','En línea'],['v','Apilado'],['o','Superpuesto']], state.layout, v=>{state.layout=v;state.pinPos=v==='h'?'left':'top';render()});
+  document.getElementById('ovBox').style.display = state.layout==='o' ? 'grid' : 'none';
+  for(const k of ['stretch','ovY']) document.getElementById(k).value = state[k];
+  setSeg('posSeg', [['left','A la izquierda'],['top','Arriba']], state.pinPos, v=>{state.pinPos=v;render()});
+  requestAnimationFrame(()=>fit());
+  setSeg('caseSeg', [['none','Como está'],['all','MAYÚSC.']], state.upper, v=>{state.upper=v;render()});
+}
+function setSeg(id,items,cur,fn,isOn){
+  const el=document.getElementById(id); el.innerHTML='';
+  items.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',String(isOn?isOn(k):k===cur));b.onclick=()=>fn(k);el.appendChild(b)});
+}
+
+const names = Object.keys(FONTS).sort((a,b)=>a.localeCompare(b));
+for(const id of ['fEci','fMy']) document.getElementById(id).innerHTML = names.map(n=>`<option>${n}</option>`).join('');
+document.getElementById('fInit').innerHTML = '<option value="">Ninguna</option>' + names.map(n=>`<option>${n}</option>`).join('');
+document.getElementById('fInit').onchange = e=>{state.fInit=e.target.value;render()};
+document.getElementById('initScale').oninput = e=>{state.initScale=+e.target.value;render()};
+document.getElementById('fEci').onchange = e=>{state.fEci=e.target.value;state.wEci=nearest(weightsFor(state.fEci),state.wEci);render()};
+document.getElementById('fMy').onchange = e=>{state.fMy=e.target.value;state.wMy=nearest(weightsFor(state.fMy),state.wMy);render()};
+document.getElementById('wEci').onchange = e=>{state.wEci=+e.target.value;render()};
+document.getElementById('wMy').onchange = e=>{state.wMy=+e.target.value;render()};
+for(const k of ['bgSize','bgOp','bgY']) document.getElementById(k).oninput = e=>{state[k]=+e.target.value;render()};
+document.querySelectorAll('.stepper').forEach(el=>{
+  el.querySelectorAll('button').forEach(b=>{ b.onclick = ()=>{ const k=el.dataset.k; state[k]=Math.min(300,Math.max(20,state[k]+(+b.dataset.d))); render(); }; });
+});
+document.getElementById('trackMy').oninput = e=>{state.trackMy=+e.target.value;render()};
+document.getElementById('cut').oninput = e=>{state.cut=+e.target.value;render()};
+document.getElementById('track').oninput = e=>{state.track=+e.target.value;render()};
+for(const k of ['stretch','ovY']) document.getElementById(k).oninput = e=>{state[k]=+e.target.value;render()};
+document.getElementById('size').oninput = e=>{state.size=+e.target.value;render()};
+document.getElementById('copy').onclick = async ()=>{const t=document.getElementById('out').textContent;try{await navigator.clipboard.writeText(t);document.getElementById('copy').textContent='Copiado'}catch{document.getElementById('copy').textContent='Selecciona y copia el texto de arriba'}setTimeout(()=>document.getElementById('copy').textContent='Copiar configuración',1800)};
+
+const PRESETS = [
+  {n:'Contraste de peso',d:'Mismo trazo: ECI firme, MyCampus ligero',s:{fEci:'Sora',wEci:800,fMy:'Sora',wMy:400,pin:'e',col:'rojo',track:-3}},
+  {n:'Técnico y humano',d:'Geométrica + redondeada',s:{fEci:'Space Grotesk',wEci:700,fMy:'Outfit',wMy:600,pin:'punto',col:'rojo',track:-2}},
+  {n:'Institucional + moderno',d:'Serif para ECI, sans para MyCampus',s:{fEci:'Playfair Display',wEci:800,fMy:'Manrope',wMy:700,pin:'contorno',col:'rojo',track:0}},
+  {n:'Editorial',d:'Serif elegante + sans limpia',s:{fEci:'DM Serif Display',wEci:400,fMy:'Plus Jakarta Sans',wMy:700,pin:'ninguno',col:'oro',track:-1}},
+  {n:'Compacto',d:'Condensada en mayúsculas + sans',s:{fEci:'Oswald',wEci:700,fMy:'Poppins',wMy:600,pin:'ventanas',col:'rojo',upper:'none',track:2}},
+  {n:'Ingeniería',d:'Monoespaciada para ECI, sans para MyCampus',s:{fEci:'Space Mono',wEci:700,fMy:'Sora',wMy:700,pin:'e',col:'rojo',track:-2}},
+  {n:'Con personalidad',d:'Extravagante + neutra',s:{fEci:'Unbounded',wEci:700,fMy:'Inter',wMy:600,pin:'halo',col:'rojo',track:-2}},
+  {n:'Cálido',d:'Redondeada + manuscrita',s:{fEci:'Outfit',wEci:800,fMy:'Caveat',wMy:700,pin:'punto',col:'oro',track:-1,size:52}},
+  {n:'Gráfico',d:'Condensada gruesa + ligera',s:{fEci:'Anton',wEci:400,fMy:'Raleway',wMy:400,pin:'ninguno',col:'rojo',track:2}},
+  {n:'Serif en MyCampus',d:'Sans firme + serif itálica-like',s:{fEci:'Archivo',wEci:800,fMy:'Fraunces',wMy:600,pin:'contorno',col:'rojo',track:-2}},
+  {n:'Bricolage',d:'Una sola familia con carácter',s:{fEci:'Bricolage Grotesque',wEci:800,fMy:'Bricolage Grotesque',wMy:400,pin:'e',col:'rojo',track:-3}},
+  {n:'Apilado',d:'ECI sobre MyCampus',s:{fEci:'Montserrat',wEci:800,fMy:'Montserrat',wMy:400,pin:'e',col:'rojo',track:0,size:44}}
+];
+const REFS = [
+  {n:'Wooland + Bloggern',d:'Ref: PP Wooland + Bloggern Sans (comerciales). Aquí: Fraunces + Josefin Sans',s:{fEci:'Fraunces',wEci:400,fMy:'Josefin Sans',wMy:400,track:4}},
+  {n:'Bigilla + Berlin',d:'Ref: Bigilla Bold + Berlin Sans. Aquí: Gloock + Archivo Narrow',s:{fEci:'Gloock',wEci:400,fMy:'Archivo Narrow',wMy:700,track:2}},
+  {n:'Catcalling + Milliard',d:'Ref: Catcalling Demo + Milliard. Aquí: Pinyon Script + Josefin Sans',s:{fEci:'Pinyon Script',wEci:400,fMy:'Josefin Sans',wMy:300,track:10}},
+  {n:'Quaker + Century Gothic',d:'Ref: Quaker + Century Gothic. Aquí: Lilita One + Questrial',s:{fEci:'Lilita One',wEci:400,fMy:'Questrial',wMy:400,track:0}},
+  {n:'Viola + Cardo',d:'Ref: Viola + Cardo. Aquí: Italiana + Cardo',s:{fEci:'Italiana',wEci:400,fMy:'Cardo',wMy:400,track:4}},
+  {n:'Times Condensed + Akzidenz',d:'Ref: Times New Roman Condensed + Akzidenz-Grotesk. Aquí: Instrument Serif + Archivo',s:{fEci:'Instrument Serif',wEci:400,fMy:'Archivo',wMy:600,track:-1,size:56}},
+  {n:'Lavoria + August',d:'Ref: Lavoria Classy + August. Aquí: Yeseva One + Cormorant Garamond cursiva',s:{fEci:'Yeseva One',wEci:400,fMy:'Cormorant Garamond',wMy:700,iMy:true,track:0}},
+  {n:'Cy Grotesk + Monument',d:'Ref: Cy Grotesk Key + Monument. Aquí: Space Grotesk + Unbounded',s:{fEci:'Space Grotesk',wEci:500,fMy:'Unbounded',wMy:700,track:-2}},
+  {n:'Libre Baskerville + Work Sans',d:'Ref: la misma pareja (ambas gratuitas en Google Fonts)',s:{fEci:'Libre Baskerville',wEci:700,fMy:'Work Sans',wMy:600,track:-1}},
+  {n:'SCR-N Five + Larken',d:'Ref: SCR-N Five + Larken. Aquí: Space Mono + Fraunces',s:{fEci:'Space Mono',wEci:700,fMy:'Fraunces',wMy:400,track:-2}},
+  {n:'Amoresa + Perandory',d:'Ref: Amoresa + Perandory Semicondensed. Aquí: Mrs Saint Delafield + Antonio',s:{fEci:'Mrs Saint Delafield',wEci:400,fMy:'Antonio',wMy:700,track:2,size:56}},
+  {n:'Font Pairing',d:'Ref: serif cursiva fuerte + sans. Aquí: Playfair Display cursiva + Work Sans',s:{fEci:'Playfair Display',wEci:800,iEci:true,fMy:'Work Sans',wMy:600,track:-2}},
+  {n:'Milk & Honey',d:'Ref: condensada negra. Aquí: Anton + League Gothic',s:{fEci:'Anton',wEci:400,fMy:'League Gothic',wMy:400,track:2,size:56}},
+  {n:'Broken Heart',d:'Ref: serif romana cursiva de contraste alto. Aquí: Bodoni Moda cursiva + Inter',s:{fEci:'Bodoni Moda',wEci:700,iEci:true,fMy:'Inter',wMy:600,track:-1}},
+  {n:'Weird',d:'Ref: serif negra de gran contraste. Aquí: Playfair Display 800 + Archivo Narrow',s:{fEci:'Playfair Display',wEci:800,fMy:'Archivo Narrow',wMy:700,track:-1}}
+];
+const BASE = {fEci:'Sora',wEci:700,fMy:'Sora',wMy:700,pin:'ninguno',col:'rojo',layout:'v',pinPos:'top',upper:'none',track:-2,size:48,bg:true,bgSize:90,bgOp:25,bgY:0,iEci:false,iMy:false,stretch:100,ovY:40,ovSize:100,outEci:false,fInit:'',initScale:170,eciMul:100,myMul:100,trackMy:null,cut:0};
+const POSTER = [
+  {n:'Power Real',d:'Ref: POWER Real. Serif alta estirada + script cruzando. Bodoni Moda + Pinyon Script',s:{layout:'o',fEci:'Bodoni Moda',wEci:700,fMy:'Pinyon Script',wMy:400,stretch:170,ovY:45,ovSize:115,track:-3,size:40}},
+  {n:'Money On My Mind',d:'Ref: serif negra en mayúsculas + script pequeño. Playfair Display 800 + Pinyon Script',s:{layout:'o',fEci:'Playfair Display',wEci:800,fMy:'Pinyon Script',wMy:400,stretch:100,ovY:70,ovSize:80,track:-2,size:44}},
+  {n:'Fight Club',d:'Ref: Didone ancha de contraste alto. Bodoni Moda espaciada + Cormorant cursiva',s:{layout:'o',fEci:'Bodoni Moda',wEci:400,fMy:'Cormorant Garamond',wMy:700,iMy:true,stretch:100,ovY:55,ovSize:90,track:6,size:46}},
+  {n:'Cruzado alto',d:'Gloock estirada + Great Vibes',s:{layout:'o',fEci:'Gloock',wEci:400,fMy:'Great Vibes',wMy:400,stretch:150,ovY:50,ovSize:105,track:-2,size:40}},
+  {n:'Cruzado negro',d:'Abril Fatface + Allura',s:{layout:'o',fEci:'Abril Fatface',wEci:400,fMy:'Allura',wMy:400,stretch:120,ovY:55,ovSize:110,track:-2,size:42}}
+];
+const POSTER2 = [
+  {n:'Design Success',d:'Ref: Essornes + Parlare. Serif cursiva de contraste alto + script. Bodoni Moda cursiva + Great Vibes',s:{layout:'o',fEci:'Bodoni Moda',wEci:700,iEci:true,fMy:'Great Vibes',wMy:400,stretch:100,ovY:55,ovSize:115,track:-2,size:44}},
+  {n:'Pairing Styles',d:'Ref: Futura + Sloop. Geométrica ancha + script. Jost 700 + Yellowtail',s:{layout:'o',fEci:'Jost',wEci:700,fMy:'Yellowtail',wMy:400,stretch:100,ovY:50,ovSize:105,track:6,size:44}},
+  {n:'Beauty Design',d:'Ref: Bickham Script + Helvetica. Sans en mayúsculas con la M en script. Arimo + Great Vibes',s:{layout:'v',fEci:'Arimo',wEci:700,fMy:'Arimo',wMy:700,fInit:'Great Vibes',initScale:200,upper:'all',track:2,size:44}},
+  {n:'Stroke Beauty',d:'Ref: Bebas Neue + Gelato Luxe. ECI en contorno + script cruzando. Bebas Neue + Kaushan Script',s:{layout:'o',fEci:'Bebas Neue',wEci:400,outEci:true,fMy:'Kaushan Script',wMy:400,stretch:120,ovY:50,ovSize:95,track:3,size:46}}
+];
+const POSTER3 = [
+  {n:'Fresca',d:'Ref: Norman + Ebony Light. Receta: Apilado · ECI Cormorant Garamond 600, tamaño 150 %, estirado 135 % · MyCampus Jost 400 en MAYÚSC., tamaño 38 %, espaciado 30',s:{layout:'v',fEci:'Cormorant Garamond',wEci:600,eciMul:150,stretch:135,fMy:'Jost',wMy:400,myMul:38,upper:'all',track:0,trackMy:30,size:48}},
+  {n:'New Open',d:'Ref: New Open. Receta: Superpuesto · ECI Montserrat 800, tamaño 35 % · MyCampus Kaushan Script, tamaño 105 %, superposición 30 %',s:{layout:'o',fEci:'Montserrat',wEci:800,eciMul:35,stretch:100,fMy:'Kaushan Script',wMy:400,myMul:105,ovY:30,track:3,trackMy:0,size:46}}
+];
+const ONE = [
+  {n:'Playfair Display (recomendada)',d:'ECI 800 recto + MyCampus 400 cursiva cruzando. Institucional y con la elegancia de tus referencias.',s:{layout:'o',fEci:'Playfair Display',wEci:800,fMy:'Playfair Display',wMy:400,iMy:true,stretch:110,ovY:75,myMul:105,track:-2,size:44}},
+  {n:'Fraunces',d:'ECI 800 + MyCampus 400 cursiva. Más cálida y redondeada, va con el tono de Manchas.',s:{layout:'o',fEci:'Fraunces',wEci:800,fMy:'Fraunces',wMy:400,iMy:true,stretch:100,ovY:75,myMul:105,track:-2,size:44}},
+  {n:'Sora',d:'ECI 800 + MyCampus 400, apilado. La opción segura y tecnológica; la mejor en tamaños pequeños.',s:{layout:'v',fEci:'Sora',wEci:800,fMy:'Sora',wMy:400,track:-3,size:48}},
+  {n:'Bricolage Grotesque',d:'ECI 800 + MyCampus 400, apilado. Con carácter propio y más original que Sora.',s:{layout:'v',fEci:'Bricolage Grotesque',wEci:800,fMy:'Bricolage Grotesque',wMy:400,track:-3,size:48}},
+  {n:'Bodoni Moda',d:'ECI 700 + MyCampus 400 cursiva. Muy de moda y editorial, pero frágil en tamaños pequeños.',s:{layout:'o',fEci:'Bodoni Moda',wEci:700,fMy:'Bodoni Moda',wMy:400,iMy:true,stretch:120,ovY:75,myMul:105,track:-2,size:44}},
+  {n:'Cormorant Garamond',d:'ECI 700 + MyCampus 400 cursiva. Elegante y fina, solo para tamaños grandes.',s:{layout:'o',fEci:'Cormorant Garamond',wEci:700,fMy:'Cormorant Garamond',wMy:400,iMy:true,stretch:120,ovY:75,myMul:110,track:0,size:46}}
+];
+function norm(ps){ const o = Object.assign({}, ps); if (o.ovSize != null && o.myMul == null) o.myMul = o.ovSize; delete o.ovSize; return o; }
+function cards(list, container){
+  list.forEach((p,i)=>{
+    const st = Object.assign({}, BASE, norm(p.s), {pin:'ninguno'});
+    const b = document.createElement('button'); b.type='button'; b.className='card';
+    b.innerHTML = '<div class="cv">' + logoHTML(st,{size:28}) + '</div><div><b>' + (i+1) + '. ' + p.n + '</b><br><small>' + p.d + '</small></div>';
+    b.onclick = () => { Object.assign(state, BASE, norm(p.s), {pin:'ninguno'}); render(); scrollTo({top:0,behavior:'smooth'}); };
+    container.appendChild(b);
+  });
+}
+cards(PRESETS, document.getElementById('presets'));
+cards(REFS, document.getElementById('presetsRef'));
+cards(POSTER, document.getElementById('presetsPoster'));
+cards(POSTER2, document.getElementById('presetsPoster2'));
+cards(POSTER3, document.getElementById('presetsPoster3'));
+cards(ONE, document.getElementById('presetsOne'));
+
+const pl = document.getElementById('pinList');
+Object.entries(PINS).filter(([k])=>k!=='ninguno').forEach(([k,v])=>{
+  const d=document.createElement('div'); d.className='card'; d.style.cursor='default';
+  d.innerHTML=`<div class="cv" style="min-height:110px">${pinSvg(k,64)}</div><b>${v.label}</b>`; pl.appendChild(d);
+});
+
+const TITLE_FONTS = ['Sora','Space Grotesk','Outfit','Plus Jakarta Sans','Manrope','Bricolage Grotesque','Syne','Unbounded','Archivo','Poppins','Montserrat','Lexend','Red Hat Display','Raleway','Fraunces','Playfair Display','Oswald'];
+const fg = document.getElementById('fonts');
+TITLE_FONTS.forEach(f=>{
+  const w = nearest(weightsFor(f),700);
+  const b=document.createElement('button'); b.type='button'; b.className='card fcard'; b.style.fontFamily=`'${f}'`;
+  b.innerHTML=`<small style="font-family:system-ui">${f} · ${w}</small><div class="t" style="font-weight:${w}">Qué pasa en el campus</div><div class="b">Inscríbete con un toque. Si no puedes asistir, cancela hasta 2 horas antes y tu cupo queda libre para otra persona.</div>`;
+  b.onclick=()=>{state.fEci=f;state.wEci=w;render();scrollTo({top:0,behavior:'smooth'})};
+  fg.appendChild(b);
+});
+
+render();
+addEventListener('resize',()=>fit());
+document.fonts && document.fonts.ready.then(()=>{render();fit();});
+setTimeout(fit,400);
+</script>
+</body>
+</html>
