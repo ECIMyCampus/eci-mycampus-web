@@ -118,6 +118,20 @@ export interface AuthUser {
   academicProgram?: string | null;
   interests?: string[];
   avatarUrl?: string | null;
+  /** Semestre que cursa (1 a 14). Opcional y sin verificar: lo elige la persona. */
+  semester?: number | null;
+  /** La persona decide si se usa su foto de Microsoft; si no, se muestran sus iniciales. */
+  useMicrosoftPhoto?: boolean;
+  /** Recordatorios de eventos por correo. Los correos esenciales (confirmación y cancelación) no se apagan. */
+  emailReminders?: boolean;
+}
+
+/** Lo que la persona puede cambiar de su perfil (`PATCH /users/me/profile`). */
+export interface ProfileUpdate {
+  academicProgram: string | null;
+  semester: number | null;
+  useMicrosoftPhoto: boolean;
+  emailReminders: boolean;
 }
 
 /** Una reserva de cupo. En la agenda (`/registrations/itinerary`) trae los datos del evento. */

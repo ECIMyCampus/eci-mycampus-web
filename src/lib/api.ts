@@ -5,6 +5,7 @@ import {
   CampusEvent,
   EventRegistration,
   Faculty,
+  ProfileUpdate,
   RadarPage,
   SportsFacility,
 } from '../types';
@@ -193,6 +194,21 @@ export const api = {
     } finally {
       setAccessToken(null);
     }
+  },
+
+  /** Guarda lo que la persona edita de su perfil: carrera, semestre, foto y recordatorios por correo. */
+  updateProfile(body: ProfileUpdate): Promise<Partial<AuthUser> | void> {
+    return request('/users/me/profile', {
+      method: 'PATCH',
+      body,
+      fallback: 'No pudimos guardar tu perfil. Inténtalo de nuevo.',
+      authed: true,
+    });
+  },
+
+  /** Copia de los datos que la aplicación guarda sobre la persona (derecho de acceso, Ley 1581 de 2012). */
+  downloadMyData(): Promise<unknown> {
+    return request('/users/me/data', { fallback: 'No pudimos preparar tus datos. Inténtalo de nuevo.', authed: true });
   },
 
   /**

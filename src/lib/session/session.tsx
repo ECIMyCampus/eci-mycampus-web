@@ -12,6 +12,8 @@ interface SessionValue {
   user: AuthUser | null;
   login: (email: string, password: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  /** Actualiza en memoria los datos de la persona tras guardar su perfil. */
+  updateUser: (patch: Partial<AuthUser>) => void;
 }
 
 const SessionContext = createContext<SessionValue | null>(null);
@@ -55,7 +57,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
   }, [setSession]);
 
-  const value = useMemo(() => ({ status, user, login, logout }), [status, user, login, logout]);
+  const updateUser = useCallback((patch: Partial<AuthUser>) => {
+    setUser((current) => (current ? { ...current, ...patch } : current));
+  }, []);
+
+  const value = useMemo(() => ({ status, user, login, logout, updateUser }), [status, user, login, logout, updateUser]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
