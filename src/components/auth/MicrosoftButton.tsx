@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { safeRedirect } from '../../lib/auth/redirect';
 
 /** El acceso con Microsoft se activa cuando el backend exponga el inicio de sesión institucional. */
 const MICROSOFT_LOGIN_URL = process.env.NEXT_PUBLIC_MICROSOFT_LOGIN_URL;
@@ -22,11 +23,12 @@ export function MicrosoftButton({ returnTo }: { returnTo?: string | null }) {
   const [opening, setOpening] = useState(false);
   const onClick = () => {
     if (!MICROSOFT_LOGIN_URL) {
-      toast.info('El acceso con Microsoft estará disponible pronto. Por ahora entra con tu correo.');
+      toast.info('El acceso con Microsoft estará disponible pronto. Por ahora puedes entrar como invitado.');
       return;
     }
     const url = new URL(MICROSOFT_LOGIN_URL, window.location.origin);
-    if (returnTo) url.searchParams.set('volver', returnTo);
+    // Solo rutas internas: el backend vuelve a validarlo, pero no se envía nada externo desde aquí.
+    if (returnTo) url.searchParams.set('volver', safeRedirect(returnTo));
     setOpening(true);
     window.location.assign(url.toString());
   };

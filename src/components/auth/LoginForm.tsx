@@ -17,7 +17,11 @@ const HAS_DEMO = Boolean(DEMO_EMAIL && DEMO_PASSWORD);
 
 /** Motivos con los que el backend puede devolver a la pantalla (`/login?error=...`) tras el inicio de sesión de Microsoft. */
 const ACCESS_ERRORS: Record<string, string> = {
-  dominio: 'Esa cuenta no es de la Escuela. Usa tu correo @mail.escuelaing.edu.co o entra como invitado.',
+  dominio: 'Esa cuenta no es de la Escuela. Entra con tu correo institucional o como invitado.',
+  cancelado: 'Cancelaste el acceso. Puedes intentarlo de nuevo.',
+  expirado: 'El intento caducó. Empieza de nuevo.',
+  servicio: 'Microsoft no está respondiendo. Prueba en unos minutos.',
+  desactivada: 'Tu acceso está desactivado. Escribe al contacto de la Escuela.',
 };
 const ACCESS_ERROR_FALLBACK = 'No pudimos completar el acceso con Microsoft. Inténtalo de nuevo.';
 
@@ -89,7 +93,7 @@ export function LoginForm() {
         </div>
       )}
       <MicrosoftButton returnTo={returnTo} />
-      <p className="mt-2 text-center text-xs text-ink-muted">Con tu correo @mail.escuelaing.edu.co</p>
+      <p className="mt-2 text-center text-xs text-ink-muted">Con tu correo de la Escuela</p>
       <Button href="/" variant="ghost" className="mt-5 w-full">
         Entrar como invitado
       </Button>

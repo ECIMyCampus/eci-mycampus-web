@@ -108,6 +108,20 @@ describe('LoginForm', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/no es de la Escuela/);
   });
 
+  it.each([
+    ['cancelado', /Cancelaste el acceso/],
+    ['expirado', /El intento caducó/],
+    ['servicio', /Microsoft no está respondiendo/],
+    ['desactivada', /Tu acceso está desactivado/],
+  ])('muestra el mensaje propio del motivo %s', (motivo, texto) => {
+    search = new URLSearchParams(`error=${motivo}`);
+    stubBackend();
+    withSession(<LoginForm />);
+
+    expect(screen.getByRole('alert').textContent).toMatch(texto);
+    expect(screen.getByRole('alert').textContent).not.toMatch(/No pudimos completar/);
+  });
+
   it('muestra un aviso general ante un motivo de error desconocido', () => {
     search = new URLSearchParams('error=otro');
     stubBackend();
