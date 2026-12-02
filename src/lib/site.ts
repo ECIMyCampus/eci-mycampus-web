@@ -4,8 +4,8 @@ export function siteUrl(): string {
   return (configured || 'http://localhost:3000').replace(/\/+$/, '');
 }
 
-/** Páginas que sí deben salir en buscadores: lo público. El perfil, la agenda y el acceso quedan fuera. */
+/** Páginas que sí deben salir en buscadores: lo público del campus. Los eventos son de la comunidad y no salen. */
 export const PUBLIC_PATHS = ['/', '/mapa', '/carreras', '/privacidad'] as const;
 
-/** Rutas que no deben indexarse ni recorrerse: son de la persona o dependen de su sesión. */
-export const PRIVATE_PATHS = ['/perfil', '/mis-eventos', '/login'] as const;
+/** Rutas que no deben indexarse ni recorrerse: son de la persona, de la comunidad (eventos) o dependen de su sesión. */
+export const PRIVATE_PATHS = ['/perfil', '/mis-eventos', '/eventos', '/login', '/bienvenida'] as const;

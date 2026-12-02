@@ -23,6 +23,21 @@ describe('robots y mapa del sitio', () => {
     expect(map).toBe(`${siteUrl()}/sitemap.xml`);
   });
 
+  it('cierra a los buscadores los eventos y el primer ingreso', () => {
+    const { rules } = robots();
+    const rule = Array.isArray(rules) ? rules[0] : rules;
+    expect(rule.disallow).toEqual(expect.arrayContaining(['/eventos', '/bienvenida']));
+  });
+
+  it('el mapa del sitio no incluye eventos ni pantallas de la comunidad', () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls.some((url) => url.includes('/eventos'))).toBe(false);
+    expect(urls.some((url) => url.includes('/bienvenida'))).toBe(false);
+    expect(urls.some((url) => url.includes('/mis-eventos'))).toBe(false);
+    // Lo que sí es público del campus.
+    expect(urls).toEqual(expect.arrayContaining([`${siteUrl()}/mapa`, `${siteUrl()}/carreras`, `${siteUrl()}/privacidad`]));
+  });
+
   it('lista solo páginas públicas con dirección absoluta', () => {
     const urls = sitemap().map((entry) => entry.url);
     expect(urls).toHaveLength(PUBLIC_PATHS.length);
