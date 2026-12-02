@@ -10,7 +10,7 @@ import { useSession } from '../../lib/session/session';
 import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
 import { Wordmark } from '../brand/Wordmark';
-import { NAV_ITEMS, isActivePath } from './nav-items';
+import { isActivePath, navItemsFor } from './nav-items';
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -25,7 +25,9 @@ export const Navbar: React.FC = () => {
 
         {/* Navegación de escritorio. En celular la reemplaza la barra inferior. */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
-          {NAV_ITEMS.filter((item) => item.href !== '/perfil').map((item) => {
+          {navItemsFor(status)
+            .filter((item) => item.href !== '/perfil')
+            .map((item) => {
             const active = isActivePath(pathname, item.href);
             return (
               <Link

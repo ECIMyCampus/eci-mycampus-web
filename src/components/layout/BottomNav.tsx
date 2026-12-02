@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LogIn } from 'lucide-react';
 import { useSession } from '../../lib/session/session';
 import { cn } from '../../lib/utils';
-import { NAV_ITEMS, NavItem, isActivePath } from './nav-items';
+import { NavItem, isActivePath, navItemsFor } from './nav-items';
 
 /** Sin sesión, el último botón invita a entrar en vez de llevar a un perfil que no existe. */
 const SIGN_IN_ITEM: NavItem = { label: 'Acceder', shortLabel: 'Acceder', href: '/login', icon: LogIn };
@@ -16,7 +16,9 @@ export const BottomNav: React.FC = () => {
   const pathname = usePathname();
   const { status } = useSession();
 
-  const items = NAV_ITEMS.map((item) => (item.href === '/perfil' && status === 'anonymous' ? SIGN_IN_ITEM : item));
+  // Sin sesión se suma «Acceder» al final; mientras se consulta la sesión no se muestra, para no avisar de más.
+  const base = navItemsFor(status);
+  const items = status === 'anonymous' ? [...base, SIGN_IN_ITEM] : base;
 
   return (
     <nav
