@@ -8,7 +8,7 @@ import { Button } from '../ui/Button';
 export function MemberHome() {
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 pb-12 pt-8 sm:px-6 sm:pt-14">
-      <LivingBackground />
+      <LivingBackground photo="cancha" />
 
       <section className="max-w-3xl">
         <h1 className="text-balance font-program text-4xl font-bold leading-[1.04] tracking-[-0.025em] text-ink sm:text-6xl">

@@ -31,7 +31,7 @@ function DoorCard({ href, icon, title, text }: { href: string; icon: React.React
 export function GuestLanding() {
   return (
     <div className="mx-auto max-w-6xl space-y-12 px-4 pb-16 pt-8 sm:px-6 sm:pt-14">
-      <LivingBackground />
+      <LivingBackground photo="cancha" />
 
       <section className="max-w-3xl">
         <p className="text-sm font-medium text-accent-ink">Bienvenido</p>
