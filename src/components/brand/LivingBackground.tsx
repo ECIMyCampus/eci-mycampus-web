@@ -91,7 +91,7 @@ export function LivingBackground({ photo }: { photo?: keyof typeof PHOTOS }) {
     >
       {photo && (
         <div data-photo={photo} className="absolute inset-0">
-          <Image src={PHOTOS[photo].src} alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: PHOTOS[photo].position }} />
+          <Image src={PHOTOS[photo].src} alt="" fill priority quality={90} sizes="100vw" className="object-cover" style={{ objectPosition: PHOTOS[photo].position }} />
           <div className="absolute inset-0 bg-gradient-to-b from-canvas/55 via-canvas/60 to-canvas/85" />
         </div>
       )}
