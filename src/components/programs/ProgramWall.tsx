@@ -17,6 +17,8 @@ const HELD_PROGRAM = PROGRAMS[HELD_INDEX];
 const HELD_ASPECT = 1.45;
 /** La onda hace dar una vuelta entera a cada cuadro: empieza y termina con el color de frente. */
 const TURNS = 2;
+/** Por debajo de este avance los cuadros ya se ven planos: la onda de cierre se da por terminada. */
+const CLOSED_AT = 0.03;
 
 const DEG = 180 / Math.PI;
 const spring = (): Spring => ({ value: 0, velocity: 0 });
@@ -226,7 +228,9 @@ export function ProgramWall({ mode = 'open', onClosed }: ProgramWallProps) {
       const dt = last.current === null ? 0 : (now - last.current) / 1000;
       last.current = now;
 
-      let busy = stepSpring(entry.current, entryTarget.current, 3.6, dt, 0.85);
+      // Al cerrar la onda corre más rápido: quien tocó «Ver el recorrido» está esperando.
+      const leaving = closing.current;
+      let busy = stepSpring(entry.current, entryTarget.current, leaving ? 7 : 3.6, dt, leaving ? 1.6 : 0.85);
       busy = stepSpring(tilt.current, tiltTarget.current, 2.4, dt) || busy;
       opens.current.forEach((s, i) => {
         busy = stepSpring(s, openRef.current === i ? 1 : 0, 9, dt) || busy;
@@ -242,11 +246,13 @@ export function ProgramWall({ mode = 'open', onClosed }: ProgramWallProps) {
       } else {
         frame.current = null;
         last.current = null;
-        // El muro terminó de desarmarse: se avisa una sola vez.
-        if (closing.current && entry.current.value === 0) {
-          closing.current = false;
-          onClosedRef.current?.();
-        }
+      }
+      // El muro terminó de desarmarse: se avisa una sola vez, sin esperar la cola del resorte ni al puntero.
+      if (closing.current && entry.current.value < CLOSED_AT) {
+        closing.current = false;
+        entry.current = { value: 0, velocity: 0 };
+        apply();
+        onClosedRef.current?.();
       }
     },
     [apply],

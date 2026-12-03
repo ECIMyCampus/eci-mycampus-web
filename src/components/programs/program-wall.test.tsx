@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PROGRAMS } from '../../lib/programs/programs';
 import { ProgramWall } from './ProgramWall';
 
@@ -74,6 +74,33 @@ describe('ProgramWall', () => {
     const tile = screen.getByRole('button', { name: /^Economía,/ }).closest('[style*="aspect-ratio"]') as HTMLElement;
     expect(tile.style.pointerEvents).toBe('auto');
     expect(tile.style.transform).toContain('rotateY(0deg)');
+  });
+
+  it('al cerrar avisa en poco más de un segundo, aunque el puntero siga moviéndose sobre el muro', () => {
+    mockMotion(false);
+    let queue: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => queue.push(callback));
+    let now = 0;
+    const frame = () => {
+      now += 16;
+      const pending = queue;
+      queue = [];
+      act(() => pending.forEach((callback) => callback(now)));
+    };
+    const onClosed = vi.fn();
+    const { container, rerender } = render(<ProgramWall mode="open" onClosed={onClosed} />);
+    for (let i = 0; i < 400; i += 1) frame();
+
+    rerender(<ProgramWall mode="closing" onClosed={onClosed} />);
+    const started = now;
+    const stage = container.querySelector('.program-wall') as HTMLElement;
+    while (!onClosed.mock.calls.length && now - started < 6000) {
+      fireEvent.pointerMove(stage, { pointerType: 'mouse', clientX: now % 90, clientY: now % 70 });
+      frame();
+    }
+
+    expect(onClosed).toHaveBeenCalledTimes(1);
+    expect(now - started).toBeLessThan(1500);
   });
 
   it('ofrece repetir la animación', () => {
