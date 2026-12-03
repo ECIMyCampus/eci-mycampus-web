@@ -73,7 +73,6 @@ function Row({ programs, direction, seconds, label, hidden }: RowProps) {
                 className={cn('program-tile relative flex flex-none flex-col justify-end rounded-[0.8rem] p-3 sm:p-4')}
                 style={{
                   ['--tile' as string]: program.color,
-                  ['--sheen-delay' as string]: `${((PROGRAMS.indexOf(program) + copy) % 7) * 1.1}s`,
                   width: `calc(var(--tw) * ${WIDTHS[i]})`,
                   height: `${HEIGHTS[i]}%`,
                   containerType: 'inline-size',

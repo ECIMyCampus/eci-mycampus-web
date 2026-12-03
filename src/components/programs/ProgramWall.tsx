@@ -43,8 +43,6 @@ interface TileProps {
 
 /** Un cuadro: de frente el color y el nombre del programa; al voltearlo, el reverso con el enlace a la página oficial. */
 function Tile({ program, isOpen, compact = false, aspect = 6 / 5, tileRef, contentRef, frontRef, closeRef, onToggle, onHover, onPointer }: TileProps) {
-  const sheenDelay = `${(PROGRAMS.indexOf(program) % 7) * 1.1}s`;
-
   return (
     <div
       ref={tileRef}
@@ -62,7 +60,7 @@ function Tile({ program, isOpen, compact = false, aspect = 6 / 5, tileRef, conte
       <div
         data-front={program.slug}
         className="program-tile absolute inset-0 rounded-[inherit] [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
-        style={{ ['--tile' as string]: program.color, ['--sheen-delay' as string]: sheenDelay, containerType: 'inline-size' }}
+        style={{ ['--tile' as string]: program.color, containerType: 'inline-size' }}
       >
         <button
           ref={frontRef}
