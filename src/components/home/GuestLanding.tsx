@@ -1,25 +1,58 @@
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, GraduationCap, Lock, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, GraduationCap, LucideIcon, MapPin } from 'lucide-react';
 import { PROGRAMS } from '../../lib/programs/programs';
-import { LivingBackground } from '../brand/LivingBackground';
+import { cn } from '../../lib/utils';
 import { Button } from '../ui/Button';
 
-/** Una puerta a una parte pública del campus. */
-function DoorCard({ href, icon, title, text }: { href: string; icon: React.ReactNode; title: string; text: string }) {
+interface PhotoCardProps {
+  href: string;
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  photo: string;
+  /** Punto de la foto que debe quedar a la vista al recortarla. */
+  position: string;
+  sizes: string;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+/** Una puerta a una parte del campus: la foto de fondo y el texto sobre su mitad oscura. Todo el cuadro es el enlace. */
+function PhotoCard({ href, icon: Icon, title, text, photo, position, sizes, className, children }: PhotoCardProps) {
   return (
     <Link
       href={href}
-      className="group flex flex-col gap-3 rounded-control border border-line bg-surface-raised p-5 transition-colors duration-fast ease-out hover:border-line-strong"
+      className={cn(
+        'group relative isolate flex min-h-60 flex-col justify-end overflow-hidden rounded-2xl border border-white/15 p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink sm:min-h-72 sm:p-6',
+        className,
+      )}
     >
-      <span className="flex h-10 w-10 items-center justify-center rounded-control bg-canvas text-accent-ink" aria-hidden="true">
-        {icon}
+      <Image
+        src={photo}
+        alt=""
+        fill
+        quality={90}
+        sizes={sizes}
+        className="-z-20 object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transform-none"
+        style={{ objectPosition: position }}
+      />
+      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/95 via-black/60 to-black/10" />
+      {children}
+      <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/80 text-white">
+        <Icon className="h-5 w-5" />
       </span>
-      <span className="flex items-center justify-between gap-2 text-base font-semibold text-ink">
-        {title}
-        <ArrowUpRight className="h-4 w-4 text-ink-subtle transition-transform duration-fast ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+      <span className="mt-3 block text-2xl font-bold tracking-[-0.02em] text-white">{title}</span>
+      <span className="mt-2 flex items-end justify-between gap-3">
+        <span className="max-w-xs text-sm leading-relaxed text-white/80">{text}</span>
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-white/70 text-white transition-colors duration-fast ease-out group-hover:bg-white group-hover:text-black"
+        >
+          <ArrowUpRight className="h-4 w-4" />
+        </span>
       </span>
-      <span className="text-sm leading-relaxed text-ink-muted">{text}</span>
     </Link>
   );
 }
@@ -30,58 +63,81 @@ function DoorCard({ href, icon, title, text }: { href: string; icon: React.React
  */
 export function GuestLanding() {
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 pb-16 pt-8 sm:px-6 sm:pt-14">
-      <LivingBackground photo="cancha" />
-
-      <section className="max-w-3xl">
-        <p className="text-sm font-medium text-accent-ink">Bienvenido</p>
-        <h1 className="mt-2 text-balance font-program text-4xl font-bold leading-[1.04] tracking-[-0.025em] text-ink sm:text-6xl">
-          Conoce el campus de la Escuela.
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-          Explora los edificios, encuentra cómo llegar y descubre las carreras. Los eventos y las inscripciones son para la
-          comunidad de la Escuela.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Button href="/mapa">
-            <MapPin className="h-4 w-4" aria-hidden="true" />
-            Ver el mapa
-          </Button>
-          <Button href="/login" variant="secondary">
-            Acceder con mi cuenta
-          </Button>
-        </div>
-      </section>
-
-      <section aria-label="Qué puedes explorar" className="grid gap-4 sm:grid-cols-3">
-        <DoorCard
-          href="/mapa"
-          icon={<MapPin className="h-5 w-5" />}
-          title="Mapa del campus"
-          text="Edificios, lugares y servicios, y cómo llegar a pie, incluso sin escaleras."
+    <div className="relative isolate">
+      {/* El atardecer del campus llena la portada y se funde con el fondo de la app. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] sm:h-[42rem]">
+        <Image
+          src="/brand/fotos/atardecer.webp"
+          alt=""
+          fill
+          priority
+          quality={90}
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: '50% 60%' }}
         />
-        <DoorCard
-          href="/carreras"
-          icon={<GraduationCap className="h-5 w-5" />}
-          title="Carreras"
-          text={`Conoce los ${PROGRAMS.length} programas de la Escuela y entra a la página de cada uno.`}
-        />
-        <div className="flex flex-col gap-3 rounded-control border border-dashed border-line-strong bg-canvas p-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-control bg-surface-raised text-ink-muted" aria-hidden="true">
-            <Lock className="h-5 w-5" />
-          </span>
-          <h2 className="text-base font-semibold text-ink">Eventos de la comunidad</h2>
-          <p className="text-sm leading-relaxed text-ink-muted">
-            Radar en vivo, inscripciones y tu agenda se abren con tu cuenta de la Escuela.
+        <div className="absolute inset-0 bg-gradient-to-r from-canvas/80 via-canvas/30 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-canvas to-transparent" />
+      </div>
+
+      <div className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-16">
+        <section className="max-w-2xl">
+          <p className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.35em] text-white">
+            <span aria-hidden="true" className="h-0.5 w-12 bg-accent" />
+            Bienvenido
           </p>
-          <Link
-            href="/login"
-            className="mt-auto text-sm font-medium text-ink underline underline-offset-4 hover:text-accent-ink"
+          <h1 className="mt-5 text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-7xl">
+            <span className="block">Tu campus.</span> <span className="block text-[#ff4a50]">Tu mundo.</span>
+          </h1>
+          <p className="mt-5 max-w-md text-base leading-relaxed text-white/90 sm:text-lg">
+            Explora, conecta y descubre todo lo que la Escuela tiene para ti.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href="/mapa" className="min-h-12 rounded-2xl px-6">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              Explorar el campus
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Button href="/carreras" variant="ghost" className="min-h-12 rounded-2xl border border-white/80 px-6 text-white">
+              <GraduationCap className="h-4 w-4" aria-hidden="true" />
+              Ver carreras
+            </Button>
+          </div>
+        </section>
+
+        <section aria-label="Qué puedes explorar" className="mt-14 grid gap-4 sm:mt-20 md:grid-cols-2 lg:grid-cols-[1.8fr_1fr_1fr]">
+          <PhotoCard
+            href="/mapa"
+            icon={MapPin}
+            title="Mapa del campus"
+            text="Encuentra edificios, servicios y rutas a pie, incluso sin escaleras."
+            photo="/brand/fotos/laguna.webp"
+            position="50% 45%"
+            sizes="(min-width: 1024px) 32rem, (min-width: 768px) 100vw, 100vw"
+            className="md:col-span-2 lg:col-span-1"
           >
-            Acceder con Microsoft
-          </Link>
-        </div>
-      </section>
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-[#ff4a50] to-transparent" />
+          </PhotoCard>
+          <PhotoCard
+            href="/carreras"
+            icon={GraduationCap}
+            title="Carreras"
+            text={`Conoce los ${PROGRAMS.length} programas de la Escuela.`}
+            photo="/brand/edificio-e.jpg"
+            position="70% 50%"
+            sizes="(min-width: 1024px) 18rem, (min-width: 768px) 50vw, 100vw"
+          />
+          <PhotoCard
+            href="/login"
+            icon={CalendarDays}
+            title="Vida en la Escuela"
+            text="Eventos, inscripciones y agenda: accede con tu cuenta de la Escuela."
+            photo="/brand/fotos/jardin-prado.webp"
+            position="50% 25%"
+            sizes="(min-width: 1024px) 18rem, (min-width: 768px) 50vw, 100vw"
+          />
+        </section>
+      </div>
     </div>
   );
 }
