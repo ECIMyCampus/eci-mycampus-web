@@ -34,7 +34,7 @@ export function GuestLanding() {
       <LivingBackground />
 
       <section className="max-w-3xl">
-        <p className="text-sm font-medium text-accent-ink">Bienvenido, invitado</p>
+        <p className="text-sm font-medium text-accent-ink">Bienvenido</p>
         <h1 className="mt-2 text-balance font-program text-4xl font-bold leading-[1.04] tracking-[-0.025em] text-ink sm:text-6xl">
           Conoce el campus de la Escuela.
         </h1>
