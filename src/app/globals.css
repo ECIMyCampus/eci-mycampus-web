@@ -321,22 +321,33 @@
   }
 }
 
-/* ---------- Cuadros de las carreras: negro y color oficial, sólidos ---------- */
+/* ---------- Cuadros de las carreras: color oficial con grano sobre hueso ---------- */
 .font-program {
   font-stretch: 88%;
   font-optical-sizing: auto;
 }
 
-/* Cuadro sólido en dos planos: arriba el color oficial, abajo negro para el nombre. Sin degradados ni difuminados. */
-/* El que lo use pone su propia posición (relative o absolute). */
-/* --tile-solid aclara apenas el color para que los oficiales muy oscuros (morado, vinotinto, azul) no se pierdan. */
+/* Cuadro en dos planos: arriba el color oficial con grano grueso, abajo hueso (papel) para el nombre. Sin degradados. */
+/* El que lo use pone su propia posición (relative o absolute): la capa de grano se ancla a ella. */
 .program-tile {
-  --tile-solid: color-mix(in srgb, var(--tile) 84%, #fff);
   isolation: isolate;
-  color: #fafafa;
-  background-color: #0e0e11;
-  background-image: linear-gradient(to bottom, var(--tile-solid) 0 48%, #0e0e11 48% 100%);
-  box-shadow: inset 0 0 0 2px var(--tile-solid);
+  color: #17171a;
+  background-color: #f2ede3;
+  background-image: linear-gradient(to bottom, var(--tile) 0 48%, #f2ede3 48% 100%);
+}
+
+/* Grano grueso, tipo impresión: motas oscuras solo sobre la mitad de color. */
+.program-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 52% 0;
+  z-index: 0;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -1.45'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>");
 }
 
 /* Recorrido: cada fila lleva cuatro copias del mismo tramo y se desplaza una cuarta parte, así el bucle no se nota. */
