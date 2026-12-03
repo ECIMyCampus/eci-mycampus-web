@@ -283,6 +283,20 @@
   }
 }
 
+/* Columna del formulario de acceso: dos luces guinda muy suaves para que el negro no se vea plano. */
+.access-glow {
+  background:
+    radial-gradient(ellipse 80% 55% at 0% 100%, rgb(var(--accent) / 0.34), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 0%, rgb(var(--accent) / 0.14), transparent 70%),
+    linear-gradient(160deg, rgb(var(--surface)) 0%, rgb(var(--canvas)) 55%);
+}
+
+/* La curva del logo, apenas insinuada y desvanecida hacia arriba para no competir con el formulario. */
+.access-curve {
+  opacity: 0.09;
+  mask-image: linear-gradient(to top, #000 35%, transparent 95%);
+}
+
 /* Velo detrás del logotipo de la pantalla de entrada: oscurece el centro para que las letras se lean sobre el dibujo. */
 .logo-scrim {
   background: radial-gradient(ellipse 38% 30% at 50% 50%, rgb(var(--canvas) / 0.85), rgb(var(--canvas) / 0.55) 60%, transparent 100%);
