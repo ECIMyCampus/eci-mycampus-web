@@ -321,72 +321,42 @@
   }
 }
 
-/* ---------- Cuadros de las carreras: color oficial con grano sobre hueso ---------- */
+/* ---------- Cuadros de las carreras: franja del color oficial sobre hueso ---------- */
 .font-program {
   font-stretch: 88%;
   font-optical-sizing: auto;
 }
 
-/* Cuadro en dos planos: arriba el color oficial con grano grueso, abajo hueso (papel) para el nombre. Sin degradados. */
-/* El que lo use pone su propia posición (relative o absolute): la capa de grano se ancla a ella. */
-.program-tile {
-  isolation: isolate;
+.program-card {
   color: #17171a;
   background-color: #f2ede3;
-  background-image: linear-gradient(to bottom, var(--tile) 0 48%, #f2ede3 48% 100%);
+  transition:
+    transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 200ms ease-out;
 }
 
-/* Grano grueso, tipo impresión: motas oscuras solo sobre la mitad de color. */
-.program-tile::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 52% 0;
-  z-index: 0;
-  border-radius: inherit;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.2 0 0 0 -1.45'/></filter><rect width='160' height='160' filter='url(%23g)'/></svg>");
+/* La franja de color termina en diagonal: más baja a la izquierda. */
+.program-band {
+  background-color: var(--tile);
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%);
 }
 
-/* Recorrido: cada fila lleva cuatro copias del mismo tramo y se desplaza una cuarta parte, así el bucle no se nota. */
-@keyframes marquee-left {
-  to {
-    transform: translate3d(-25%, 0, 0);
+/* La flecha usa el color de la carrera oscurecido, para que se lea sobre hueso también en los colores claros. */
+.program-arrow {
+  color: color-mix(in srgb, var(--tile) 62%, #000);
+  border-color: currentColor;
+}
+
+@media (hover: hover) {
+  .program-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 32px -18px var(--tile);
   }
-}
-
-@keyframes marquee-right {
-  from {
-    transform: translate3d(-25%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.marquee-track {
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.marquee-track[data-direction='left'] {
-  animation-name: marquee-left;
-}
-
-.marquee-track[data-direction='right'] {
-  animation-name: marquee-right;
-}
-
-.marquee-scene[data-paused='true'] .marquee-track {
-  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-    transform: translate3d(-12.5%, 0, 0);
+  .program-card:hover {
+    transform: none;
   }
 }
 
@@ -424,7 +394,7 @@
     box-shadow 200ms ease-out;
 }
 
-/* Grano fino, el mismo de los cuadros de las carreras. */
+/* Grano fino sobre la tarjeta. */
 .event-card::after {
   content: '';
   position: absolute;

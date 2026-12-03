@@ -1,62 +1,39 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { PROGRAMS } from '../../lib/programs/programs';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { PROGRAMS, programUrl } from '../../lib/programs/programs';
 import { ProgramsExplorer } from './ProgramsExplorer';
 
-const mockMotion = (reduce: boolean) =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: query.includes('reduce') ? reduce : false,
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    })),
-  );
+afterEach(cleanup);
+
+const cards = () => screen.queryAllByRole('link');
+const search = (value: string) => fireEvent.change(screen.getByRole('searchbox'), { target: { value } });
 
 describe('ProgramsExplorer', () => {
-  beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
-    vi.stubGlobal('cancelAnimationFrame', vi.fn());
-  });
-  afterEach(() => {
-    cleanup();
-    vi.unstubAllGlobals();
-  });
-
-  it('empieza con el recorrido: los 13 programas en dos filas y el botón para verlos todos', () => {
-    mockMotion(false);
+  it('muestra las 13 carreras, cada una enlazada a su página oficial', () => {
     render(<ProgramsExplorer />);
-
-    expect(screen.getByRole('list', { name: 'Programas de pregrado, primera fila' }).children).toHaveLength(7);
-    expect(screen.getByRole('list', { name: 'Programas de pregrado, segunda fila' }).children).toHaveLength(6);
-    for (const program of PROGRAMS) expect(screen.getAllByText(program.lines[1]).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: /Ver todas las carreras/ })).toBeTruthy();
+    expect(cards()).toHaveLength(PROGRAMS.length);
+    expect(cards().map((card) => card.getAttribute('href'))).toEqual(PROGRAMS.map(programUrl));
   });
 
-  it('«Ver todas las carreras» arma el muro con los 13 cuadros y ofrece volver al recorrido', async () => {
-    mockMotion(false);
+  it('filtra por grupo y marca el grupo elegido', () => {
     render(<ProgramsExplorer />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Ver todas las carreras/ }));
-
-    expect(await screen.findByRole('button', { name: /Ver el recorrido/ })).toBeTruthy();
-    // El muro está oculto mientras los cuadros vuelan y aparece al aterrizar.
-    await waitFor(() => expect(document.querySelectorAll('button[aria-label$="Ver el programa"]')).toHaveLength(13));
-    expect(screen.queryByRole('list', { name: /primera fila/ })).toBeNull();
-    expect(screen.getByRole('status').textContent).toContain('todas las carreras');
+    const chip = screen.getByRole('button', { name: 'Economía y Gestión' });
+    fireEvent.click(chip);
+    expect(chip.getAttribute('aria-pressed')).toBe('true');
+    expect(cards()).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Todas' }));
+    expect(cards()).toHaveLength(PROGRAMS.length);
   });
 
-  it('con movimiento reducido se puede ir y volver sin esperar animaciones', async () => {
-    mockMotion(true);
+  it('busca por nombre sin tildes y avisa cuando no hay resultados', () => {
     render(<ProgramsExplorer />);
-
-    fireEvent.click(screen.getByRole('button', { name: /Ver todas las carreras/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /Ver el recorrido/ }));
-
-    await waitFor(() => expect(screen.getByRole('list', { name: /primera fila/ })).toBeTruthy());
-    expect(screen.getByRole('button', { name: /Ver todas las carreras/ })).toBeTruthy();
+    search('electronica');
+    expect(cards()).toHaveLength(1);
+    expect(screen.getByRole('status').textContent).toBe('1 carrera');
+    search('zzz');
+    expect(cards()).toHaveLength(0);
+    expect(screen.getByText(/No hay carreras que coincidan/)).toBeTruthy();
   });
 });

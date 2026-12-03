@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAMS, programUrl } from './programs';
+import { PROGRAMS, filterPrograms, programUrl } from './programs';
 
 describe('programas de pregrado', () => {
   it('son 13, sin nombres ni páginas repetidas, y cada uno con un color válido', () => {
@@ -17,4 +17,10 @@ describe('programas de pregrado', () => {
     expect(programUrl(PROGRAMS[0])).toBe('https://www.escuelaing.edu.co/es/programas/ingenieria-de-sistemas/');
   });
 
+  it('busca sin importar tildes ni mayúsculas y filtra por grupo', () => {
+    expect(filterPrograms('ELECTRICA', null).map((p) => p.name)).toEqual(['Ingeniería Eléctrica']);
+    expect(filterPrograms('', 'economia').map((p) => p.name)).toEqual(['Economía', 'Administración de Empresas']);
+    expect(filterPrograms('civil', 'ciencias')).toEqual([]);
+    expect(filterPrograms('', null)).toHaveLength(13);
+  });
 });
