@@ -35,10 +35,10 @@ const LOOK: Record<string, { icon: LucideIcon; pattern: PatternKind }> = {
   matematicas: { icon: Sigma, pattern: 'dots' },
 };
 
-/** Tamaño de letra que hace caber la palabra más larga junto a la flecha sin partirla (`cqw`: ancho del cuadro). */
+/** Tamaño del nombre: hasta 48 px, y menos solo si la palabra más larga no cabe entera (`cqw`: ancho del cuadro). */
 const fitFont = (text: string): string => {
   const longest = Math.max(...text.split(' ').map((word) => word.length));
-  return `min(${(70 / (longest * 0.57)).toFixed(1)}cqw, 1.5rem)`;
+  return `min(${(86 / (longest * 0.48)).toFixed(1)}cqw, 3rem)`;
 };
 
 /** Un cuadro de carrera: franja del color oficial con su ícono y el nombre sobre hueso. Todo el cuadro es el enlace. */
@@ -62,19 +62,24 @@ export function ProgramCard({ program }: { program: Program }) {
           className="absolute left-[12%] top-[22%] h-[38%] w-auto text-white [filter:drop-shadow(0_1px_2px_rgb(0_0_0/0.45))]"
         />
       </span>
-      <span className="flex min-h-24 flex-1 items-end justify-between gap-2 p-3 sm:p-3.5">
-        <span className="flex min-w-0 flex-col">
-          {prefix && (
-            <span className="font-program font-medium leading-tight" style={{ fontSize: 'min(8.5cqw, 1rem)' }}>
-              {prefix}
-            </span>
-          )}
-          <span className="font-program font-extrabold leading-[1.02] tracking-[-0.025em]" style={{ fontSize: fitFont(main) }}>
-            {main}
+      {/* La flecha va en la línea de arriba para que el nombre tenga todo el ancho del cuadro. */}
+      <span className="flex min-h-28 flex-1 flex-col justify-end p-3 sm:p-3.5">
+        <span className="flex items-end justify-between gap-2">
+          <span
+            className="font-[family-name:var(--font-card-prefix)] font-medium leading-[1.05] tracking-[-0.02em]"
+            style={{ fontSize: 'min(9cqw, 1.0625rem)' }}
+          >
+            {prefix}
+          </span>
+          <span className="program-arrow flex h-7 w-7 flex-none items-center justify-center rounded-full border" aria-hidden="true">
+            <ArrowRight className="h-4 w-4" />
           </span>
         </span>
-        <span className="program-arrow flex h-7 w-7 flex-none items-center justify-center rounded-full border" aria-hidden="true">
-          <ArrowRight className="h-4 w-4" />
+        <span
+          className="mt-1 font-[family-name:var(--font-card-name)] font-bold leading-[1.05] tracking-[-0.02em]"
+          style={{ fontSize: fitFont(main) }}
+        >
+          {main}
         </span>
       </span>
     </a>
