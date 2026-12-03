@@ -27,16 +27,20 @@ export function AuthShell({ title, description, children, fineprint }: AuthShell
         {/* El fondo va fuera de la columna que se desplaza, para que no se mueva con el contenido. */}
         <div className="relative isolate order-2 flex min-h-0 flex-col overflow-hidden lg:order-1">
           <div aria-hidden="true" className="access-glow absolute inset-0 -z-20" />
-          <StringCurve className="access-curve pointer-events-none absolute bottom-0 right-0 -z-10 h-[70%] w-full text-ink" />
-          <section className="relative flex flex-1 flex-col justify-start px-4 pb-36 pt-8 sm:px-12 lg:min-h-0 lg:overflow-y-auto lg:py-12">
+          <StringCurve className="access-curve pointer-events-none absolute bottom-0 right-0 -z-10 h-[70%] w-full text-ink lg:hidden" />
+          {/* En escritorio el logo va pequeño en la esquina: la otra mitad ya trae la curva y el edificio. */}
+          <div className="absolute left-8 top-6 z-10 hidden lg:block">
+            <SchoolLogo variant="full" priority className="w-28 opacity-80 2xl:w-36" />
+          </div>
+          <section className="relative flex flex-1 flex-col justify-start px-4 pb-36 pt-8 sm:px-12 lg:min-h-0 lg:overflow-y-auto lg:pb-12 lg:pt-28">
             <div className="mx-auto w-full max-w-md lg:my-auto">
               <h1 className="text-2xl font-semibold text-ink sm:text-3xl">{title}</h1>
               <p className="mt-1.5 text-sm text-ink-muted">{description}</p>
               <div className="mt-8">{children}</div>
-              <div className="mt-12 flex justify-center">
+              <div className="mt-12 flex justify-center lg:hidden">
                 <SchoolLogo variant="full" priority className="w-32 opacity-80" />
               </div>
-              {fineprint && <div className="mt-4 space-y-1 text-center text-xs leading-relaxed text-ink-muted">{fineprint}</div>}
+              {fineprint && <div className="mt-4 lg:mt-10 space-y-1 text-center text-xs leading-relaxed text-ink-muted">{fineprint}</div>}
             </div>
             <Image
               src={manchasSrc('saludo-1')}
