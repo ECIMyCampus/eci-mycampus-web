@@ -67,7 +67,7 @@ export function GuestLanding() {
       {/* El atardecer del campus llena la portada y se funde con el fondo de la app. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem] sm:h-[42rem]">
         <Image
-          src="/brand/fotos/atardecer.webp"
+          src="/brand/fotos/atardecer-4k.webp"
           alt=""
           fill
           priority
@@ -111,7 +111,7 @@ export function GuestLanding() {
             icon={MapPin}
             title="Mapa del campus"
             text="Encuentra edificios, servicios y rutas a pie, incluso sin escaleras."
-            photo="/brand/fotos/laguna.webp"
+            photo="/brand/fotos/laguna-4k.webp"
             position="50% 45%"
             sizes="(min-width: 1024px) 32rem, (min-width: 768px) 100vw, 100vw"
             className="md:col-span-2 lg:col-span-1"
@@ -123,8 +123,8 @@ export function GuestLanding() {
             icon={GraduationCap}
             title="Carreras"
             text={`Conoce los ${PROGRAMS.length} programas de la Escuela.`}
-            photo="/brand/edificio-e.jpg"
-            position="70% 50%"
+            photo="/brand/fotos/fachada-4k.webp"
+            position="50% 15%"
             sizes="(min-width: 1024px) 18rem, (min-width: 768px) 50vw, 100vw"
           />
           <PhotoCard
@@ -132,7 +132,7 @@ export function GuestLanding() {
             icon={CalendarDays}
             title="Vida en la Escuela"
             text="Eventos, inscripciones y agenda: accede con tu cuenta de la Escuela."
-            photo="/brand/fotos/jardin-prado.webp"
+            photo="/brand/fotos/jardin-prado-4k.webp"
             position="50% 25%"
             sizes="(min-width: 1024px) 18rem, (min-width: 768px) 50vw, 100vw"
           />

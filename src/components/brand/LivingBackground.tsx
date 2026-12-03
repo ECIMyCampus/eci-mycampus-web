@@ -10,8 +10,8 @@ const GRAIN =
 
 /** Fotos propias del campus que van de fondo, con el punto de la imagen que debe quedar a la vista al recortarla. */
 const PHOTOS = {
-  cancha: { src: '/brand/fotos/cancha.webp', position: '50% 56%' },
-  coliseo: { src: '/brand/fotos/coliseo.webp', position: '50% 72%' },
+  cancha: { src: '/brand/fotos/cancha-4k.webp', position: '50% 56%' },
+  coliseo: { src: '/brand/fotos/coliseo-4k.webp', position: '50% 72%' },
 } as const;
 
 /**
