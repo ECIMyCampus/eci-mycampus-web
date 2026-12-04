@@ -60,17 +60,19 @@ describe('HomeGate', () => {
       </SessionProvider>,
     );
 
-    expect(await screen.findByRole('heading', { level: 1, name: /Conoce el campus de la Escuela/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /Tu campus\. Tu mundo\./ })).toBeTruthy();
     expect(screen.queryByTestId('radar-feed')).toBeNull();
     expect(screen.queryByTestId('radar-skeleton')).toBeNull();
     // Solo se consultó si había sesión: ninguna llamada a eventos ni al radar.
     for (const [url] of fetchMock.mock.calls) {
       expect(String(url)).not.toMatch(/radar|events|registrations/);
     }
-    expect(screen.getByRole('link', { name: /Ver el mapa/ }).getAttribute('href')).toBe('/mapa');
-    expect(screen.getByRole('link', { name: /Carreras/ }).getAttribute('href')).toBe('/carreras');
-    expect(screen.getByText('Eventos de la comunidad')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Acceder con Microsoft' }).getAttribute('href')).toBe('/login');
+    expect(screen.getByRole('link', { name: /Explorar el campus/ }).getAttribute('href')).toBe('/mapa');
+    expect(screen.getByRole('link', { name: /Ver carreras/ }).getAttribute('href')).toBe('/carreras');
+    // Los eventos son de la comunidad: la tarjeta lleva al acceso y lo dice.
+    const life = screen.getByRole('link', { name: /Vida en la Escuela/ });
+    expect(life.getAttribute('href')).toBe('/login');
+    expect(life.textContent).toContain('accede con tu cuenta de la Escuela');
   });
 
   it('mientras se consulta la sesión no muestra ni la portada ni el radar', async () => {
@@ -88,7 +90,7 @@ describe('HomeGate', () => {
 
     // Se termina la consulta (visitante) para no dejar una renovación colgada que afecte a la siguiente prueba.
     finish(json(401, { mensaje: 'Sin sesión' }));
-    expect(await screen.findByRole('heading', { level: 1, name: /Conoce el campus/ })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: /Tu campus/ })).toBeTruthy();
   });
 
   it('con sesión muestra el radar de la comunidad, no la portada', async () => {

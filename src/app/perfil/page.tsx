@@ -1,3 +1,4 @@
+import { LivingBackground } from '../../components/brand/LivingBackground';
 import { ProfileView } from '../../components/auth/ProfileView';
 
 export const metadata = { title: 'Perfil | ECI-MyCampus',
@@ -5,5 +6,10 @@ export const metadata = { title: 'Perfil | ECI-MyCampus',
 };
 
 export default function ProfilePage() {
-  return <ProfileView />;
+  return (
+    <>
+      <LivingBackground photo="coliseo" />
+      <ProfileView />
+    </>
+  );
 }

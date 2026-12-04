@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Inter, Sora } from 'next/font/google';
+import { Barlow_Condensed, Bricolage_Grotesque, Inter, Sora, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import { Navbar } from '../components/layout/Navbar';
 import { BottomNav } from '../components/layout/BottomNav';
@@ -21,6 +21,10 @@ const program = Bricolage_Grotesque({
   variable: '--font-program',
   display: 'swap',
 });
+
+/** Tarjetas de carreras: el nombre en una condensada, para que los largos quepan grandes, y lo que antecede en Space Grotesk. */
+const cardName = Barlow_Condensed({ subsets: ['latin'], weight: '700', variable: '--font-card-name', display: 'swap' });
+const cardPrefix = Space_Grotesk({ subsets: ['latin'], weight: '500', variable: '--font-card-prefix', display: 'swap' });
 
 const TITLE = 'ECI-MyCampus | Escuela Colombiana de Ingeniería Julio Garavito';
 const DESCRIPTION = 'Radar de eventos en vivo, mapa ilustrado interactivo y vida universitaria de la Escuela Colombiana de Ingeniería.';
@@ -63,7 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" className={`dark ${inter.variable} ${sora.variable} ${program.variable}`}>
+    <html lang="es" className={`dark ${inter.variable} ${sora.variable} ${program.variable} ${cardName.variable} ${cardPrefix.variable}`}>
       <body className="flex min-h-dvh flex-col bg-canvas font-sans text-ink antialiased">
         <SessionProvider>
           <RegistrationsProvider>

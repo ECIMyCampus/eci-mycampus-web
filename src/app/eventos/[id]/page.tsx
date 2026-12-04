@@ -1,3 +1,4 @@
+import { LivingBackground } from '../../../components/brand/LivingBackground';
 import { EventDetail } from '../../../components/events/EventDetail';
 import { RequireSession } from '../../../components/auth/RequireSession';
 
@@ -8,6 +9,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   return (
     <RequireSession returnTo={`/eventos/${encodeURIComponent(id)}`}>
+      <LivingBackground photo="coliseo" />
       <EventDetail id={id} />
     </RequireSession>
   );

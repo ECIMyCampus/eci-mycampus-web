@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { Wordmark } from '../brand/Wordmark';
 import { ManchasBubble } from '../brand/ManchasBubble';
 import { SchoolLogo } from '../brand/SchoolLogo';
+import { StringCurve } from '../brand/StringCurve';
 import { cn } from '../../lib/utils';
 import { manchasOutlineClass, manchasSize, manchasSrc } from '../../lib/brand/manchas';
 
@@ -23,25 +24,30 @@ export function AuthShell({ title, description, children, fineprint }: AuthShell
   return (
     <div className="fixed inset-0 z-[60] overflow-y-auto bg-canvas lg:overflow-hidden">
       <div className="grid min-h-full lg:h-full lg:grid-cols-2">
-        <section className="relative order-2 flex flex-col justify-start px-4 pb-36 pt-8 sm:px-12 lg:order-1 lg:overflow-y-auto lg:py-12">
-          <div className="mx-auto w-full max-w-md lg:my-auto">
-            <h1 className="text-2xl font-semibold text-ink sm:text-3xl">{title}</h1>
-            <p className="mt-1.5 text-sm text-ink-muted">{description}</p>
-            <div className="mt-8">{children}</div>
-            <div className="mt-12 flex justify-center">
-              <SchoolLogo variant="full" priority className="w-32 opacity-80" />
+        {/* El fondo va fuera de la columna que se desplaza, para que no se mueva con el contenido. */}
+        <div className="relative isolate order-2 flex min-h-0 flex-col overflow-hidden lg:order-1">
+          <div aria-hidden="true" className="access-glow absolute inset-0 -z-20" />
+          <StringCurve className="access-curve pointer-events-none absolute bottom-0 right-0 -z-10 h-[70%] w-full text-ink lg:hidden" />
+          <section className="relative flex flex-1 flex-col justify-start px-4 pb-36 pt-8 sm:px-12 lg:min-h-0 lg:overflow-y-auto lg:py-12">
+            <div className="mx-auto w-full max-w-md lg:my-auto">
+              <h1 className="text-2xl font-semibold text-ink sm:text-3xl">{title}</h1>
+              <p className="mt-1.5 text-sm text-ink-muted">{description}</p>
+              <div className="mt-8">{children}</div>
+              <div className="mt-12 flex justify-center">
+                <SchoolLogo variant="full" priority className="w-32 opacity-80" />
+              </div>
+              {fineprint && <div className="mt-4 space-y-1 text-center text-xs leading-relaxed text-ink-muted">{fineprint}</div>}
             </div>
-            {fineprint && <div className="mt-4 space-y-1 text-center text-xs leading-relaxed text-ink-muted">{fineprint}</div>}
-          </div>
-          <Image
-            src={manchasSrc('saludo-1')}
-            alt=""
-            aria-hidden="true"
-            width={manchasSize('saludo-1').width}
-            height={manchasSize('saludo-1').height}
-            className={cn(manchasOutlineClass, 'mascot-rise pointer-events-none absolute bottom-0 right-4 h-28 w-auto select-none sm:fixed sm:right-10 lg:hidden')}
-          />
-        </section>
+            <Image
+              src={manchasSrc('saludo-1')}
+              alt=""
+              aria-hidden="true"
+              width={manchasSize('saludo-1').width}
+              height={manchasSize('saludo-1').height}
+              className={cn(manchasOutlineClass, 'mascot-rise pointer-events-none absolute bottom-0 right-4 h-28 w-auto select-none sm:fixed sm:right-10 lg:hidden')}
+            />
+          </section>
+        </div>
 
         <aside className="relative isolate order-1 flex h-44 items-center justify-center overflow-hidden border-b border-line lg:order-2 lg:h-auto lg:border-b-0 lg:border-l">
           {/* Dibujo de líneas del edificio E, en blanco, con una luz que lo recorre. */}
