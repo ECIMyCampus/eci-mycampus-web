@@ -2,7 +2,16 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ApiRequestError } from '../../lib/api';
 import { EventRegistration } from '../../types';
+
+const toastError = vi.fn();
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: (...args: unknown[]) => toastError(...args),
+  },
+}));
 
 const replace = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push: vi.fn() }) }));
@@ -45,6 +54,7 @@ describe('AgendaView', () => {
     cancel.mockReset();
     reload.mockReset();
     replace.mockReset();
+    toastError.mockReset();
   });
   afterEach(cleanup);
 
@@ -91,5 +101,16 @@ describe('AgendaView', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sí, cancelar' }));
 
     await waitFor(() => expect(cancel).toHaveBeenCalledWith('e-lejos'));
+  });
+
+  it('muestra cuánto esperar si cancelar recibe un 429 con retryAfterSeconds', async () => {
+    registrations = { status: 'ready', items: [reg('lejos', 30)] };
+    cancel.mockRejectedValue(new ApiRequestError('Demasiados intentos.', 429, [], 25));
+    render(<AgendaView />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancelar inscripción/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, cancelar' }));
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringContaining('25 segundos')));
   });
 });

@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../../lib/api';
+import { formatApiError } from '../events/api-error';
 import { ROLE_LABELS, getInitials } from '../../lib/auth/labels';
 import { withReturnTo } from '../../lib/auth/redirect';
 import { dayLabel, splitAgenda } from '../../lib/registrations/agenda';
@@ -57,7 +58,7 @@ export function ProfileView() {
       await logout();
       router.replace('/');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No pudimos cerrar la sesión.');
+      setError(formatApiError(e, 'No pudimos cerrar la sesión.'));
       setLeaving(false);
     }
   };

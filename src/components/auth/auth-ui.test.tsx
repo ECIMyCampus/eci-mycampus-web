@@ -2,6 +2,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { api } from '../../lib/api';
 import { SessionProvider } from '../../lib/session/session';
 import { getInitials } from '../../lib/auth/labels';
 
@@ -170,7 +171,7 @@ describe('ProfileView', () => {
     expect(calls(fetchMock, '/auth/logout')).toHaveLength(1);
   });
 
-  it('si no se puede cerrar la sesión, lo dice y conserva la sesión', async () => {
+  it('si no se puede cerrar la sesión por error de red, lo dice y conserva la sesión', async () => {
     stubBackend({ '/auth/logout': () => Promise.reject(new TypeError('Failed to fetch')) }, { loggedIn: true });
     withSession(<ProfileView />);
 
@@ -179,6 +180,38 @@ describe('ProfileView', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/No pudimos conectar/);
     expect(replace).not.toHaveBeenCalledWith('/');
     expect(screen.getByRole('heading', { name: 'Ana María Pérez' })).toBeTruthy();
+  });
+
+  it('si cerrar sesión falla con un Error genérico, no muestra el mensaje técnico sino el texto en español', async () => {
+    stubBackend({}, { loggedIn: true });
+    withSession(<ProfileView />);
+    await screen.findByRole('heading', { name: 'Ana María Pérez' });
+
+    const logoutSpy = vi.spyOn(api, 'logout').mockRejectedValueOnce(new Error('Unexpected internal error'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe('No pudimos cerrar la sesión.');
+    logoutSpy.mockRestore();
+  });
+
+  it('si cerrar sesión responde 429 con Retry-After, indica cuánto esperar', async () => {
+    stubBackend(
+      {
+        '/auth/logout': () =>
+          new Response(JSON.stringify({ mensaje: 'Demasiados intentos.' }), {
+            status: 429,
+            headers: { 'content-type': 'application/json', 'retry-after': '30' },
+          }),
+      },
+      { loggedIn: true },
+    );
+    withSession(<ProfileView />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Cerrar sesión' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('30 segundos');
   });
 });
 

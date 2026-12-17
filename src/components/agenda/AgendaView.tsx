@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { ApiRequestError, api } from '../../lib/api';
+import { api } from '../../lib/api';
+import { formatApiError } from '../events/api-error';
 import { withReturnTo } from '../../lib/auth/redirect';
 import { PlaceIndex, buildPlaceIndex } from '../../lib/radar/radar-service';
 import { canCancel, isOngoing, splitAgenda } from '../../lib/registrations/agenda';
@@ -118,7 +119,7 @@ export function AgendaView() {
       await cancel(eventId);
       toast.success('Cancelaste tu inscripción. El cupo volvió a la actividad.');
     } catch (error) {
-      toast.error(error instanceof ApiRequestError ? error.message : 'No pudimos cancelar. Inténtalo de nuevo.');
+      toast.error(formatApiError(error, 'No pudimos cancelar. Inténtalo de nuevo.'));
     } finally {
       setCancellingId(null);
     }

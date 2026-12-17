@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { api, ApiRequestError } from '../../lib/api';
+import { formatApiError } from '../events/api-error';
 import { safeRedirect } from '../../lib/auth/redirect';
 import { CONSENT_COPY, DATA_CONSENT_VERSION } from '../../lib/auth/consent';
 import { Button } from '../ui/Button';
@@ -45,7 +46,7 @@ export function WelcomeForm() {
         setError({ message: EXPIRED, expired: true });
       } else {
         setError({
-          message: cause instanceof ApiRequestError ? cause.message : 'No pudimos crear tu perfil. Inténtalo de nuevo.',
+          message: formatApiError(cause, 'No pudimos crear tu perfil. Inténtalo de nuevo.'),
           expired: false,
         });
       }
