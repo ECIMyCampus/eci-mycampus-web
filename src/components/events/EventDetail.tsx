@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { ApiRequestError, api } from '../../lib/api';
+import { formatApiError } from './api-error';
 import { withReturnTo } from '../../lib/auth/redirect';
 import { isLiveEvent } from '../../lib/map/map-service';
 import { CATEGORY_LABELS, capacityLabel, priceLabel } from '../../lib/radar/radar-service';
@@ -65,7 +66,7 @@ export function EventDetail({ id }: { id: string }) {
       .then((event) => setState({ kind: 'ready', event }))
       .catch((error: unknown) => {
         if (error instanceof ApiRequestError && error.status === 404) setState({ kind: 'not-found' });
-        else setState({ kind: 'error', message: error instanceof Error ? error.message : 'No pudimos cargar la actividad.' });
+        else setState({ kind: 'error', message: formatApiError(error, 'No pudimos cargar la actividad.') });
       });
   }, [id]);
 
@@ -105,6 +106,8 @@ export function EventDetail({ id }: { id: string }) {
   const live = isLiveEvent(event);
   const finished = event.temporalStatus === 'FINALIZADO';
   const cancelled = event.status === 'CANCELADO';
+  const registrationCheckFailed =
+    session.status === 'authenticated' && event.requiresRegistration && registrations.status === 'error';
   const registered = registrations.isRegistered(event.id);
   const capacity = event.availableCapacity;
   const hasCapacity = capacity !== null && capacity !== undefined;
@@ -123,7 +126,7 @@ export function EventDetail({ id }: { id: string }) {
       toast.success('Quedaste inscrito. Lo encuentras en tu agenda.');
       await load();
     } catch (error) {
-      toast.error(error instanceof ApiRequestError ? error.message : 'No pudimos inscribirte. Inténtalo de nuevo.');
+      toast.error(formatApiError(error, 'No pudimos inscribirte. Inténtalo de nuevo.'));
     } finally {
       setBusy(false);
     }
@@ -136,7 +139,7 @@ export function EventDetail({ id }: { id: string }) {
       toast.success('Cancelaste tu inscripción. El cupo volvió a la actividad.');
       await load();
     } catch (error) {
-      toast.error(error instanceof ApiRequestError ? error.message : 'No pudimos cancelar. Inténtalo de nuevo.');
+      toast.error(formatApiError(error, 'No pudimos cancelar. Inténtalo de nuevo.'));
     } finally {
       setBusy(false);
     }
@@ -237,6 +240,13 @@ export function EventDetail({ id }: { id: string }) {
                 <p className="text-sm text-ink-muted">
                   {cancelled ? 'Esta actividad se canceló, ya no se puede reservar.' : 'Esta actividad ya terminó.'}
                 </p>
+              ) : registrationCheckFailed ? (
+                <div role="status" className="space-y-2">
+                  <p className="text-sm text-ink-muted">No pudimos comprobar si ya estás inscrito en esta actividad.</p>
+                  <Button variant="secondary" size="sm" onClick={() => void registrations.reload()}>
+                    Reintentar
+                  </Button>
+                </div>
               ) : registered ? (
                 <>
                   <p className="inline-flex items-center gap-2 text-sm font-semibold text-live">

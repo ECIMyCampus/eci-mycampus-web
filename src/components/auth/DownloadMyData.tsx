@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { Download } from 'lucide-react';
 import { toast } from 'sonner';
-import { ApiRequestError, api } from '../../lib/api';
+import { api } from '../../lib/api';
+import { formatApiError } from '../events/api-error';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 
@@ -29,7 +30,7 @@ export function DownloadMyData() {
       URL.revokeObjectURL(url);
       toast.success('Descargamos tus datos.');
     } catch (cause) {
-      toast.error(cause instanceof ApiRequestError ? cause.message : 'No pudimos preparar tus datos. Inténtalo de nuevo.');
+      toast.error(formatApiError(cause, 'No pudimos preparar tus datos. Inténtalo de nuevo.'));
     } finally {
       setDownloading(false);
     }

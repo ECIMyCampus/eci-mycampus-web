@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ApiRequestError } from '../../lib/api';
 import { safeRedirect } from '../../lib/auth/redirect';
 import { useSession } from '../../lib/session/session';
+import { formatApiError } from '../events/api-error';
 import { Button } from '../ui/Button';
 import { AuthShell, FormError } from './AuthShell';
 import { MicrosoftButton } from './MicrosoftButton';
@@ -54,7 +54,7 @@ export function LoginForm() {
       await login(DEMO_EMAIL, DEMO_PASSWORD);
       router.replace(safeRedirect(returnTo));
     } catch (error) {
-      setDemoError(error instanceof ApiRequestError ? error.message : 'No pudimos entrar con la cuenta demo.');
+      setDemoError(formatApiError(error, 'No pudimos entrar con la cuenta demo.'));
       setSubmitting(false);
     }
   };

@@ -2,7 +2,8 @@
 
 import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { ApiRequestError, api } from '../../lib/api';
+import { api } from '../../lib/api';
+import { formatApiError } from '../events/api-error';
 import { PROGRAMS } from '../../lib/programs/programs';
 import { AuthUser, ProfileUpdate } from '../../types';
 import { Button } from '../ui/Button';
@@ -71,7 +72,7 @@ export function ProfileEditor({ user, onSaved }: ProfileEditorProps) {
       });
       toast.success('Guardamos tu perfil.');
     } catch (cause) {
-      setError(cause instanceof ApiRequestError ? cause.message : 'No pudimos guardar tu perfil. Inténtalo de nuevo.');
+      setError(formatApiError(cause, 'No pudimos guardar tu perfil. Inténtalo de nuevo.'));
     } finally {
       setSaving(false);
     }
